@@ -76,7 +76,7 @@ async function main() {
   if (ab.tasks.length && !tasks.length) throw new Error(`Li ${ab.tasks.length} tasks mas nenhuma tem coluna do workflow ${WORKFLOW}. Campos da primeira: ${Object.keys(ab.tasks[0]).join(", ")}`);
   if (tasks.length && !tasks.some((t) => t.ids.length)) throw new Error(`Nenhuma task veio com responsável. Campos da primeira: ${Object.keys(ab.tasks[0]).join(", ")}`);
 
-  await writeFile(new URL("../site/dados.json", import.meta.url), JSON.stringify({ em: Date.now(), desde, tasks, ent }));
+  await writeFile(new URL("../site/dados.json", import.meta.url), JSON.stringify({ em: Date.now(), v: process.env.GITHUB_SHA || "", desde, tasks, ent }));
   console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}), concluídas desde ${desde}: ${ent.length}`);
 }
 main().catch((e) => { console.error(String(e && e.message || e)); process.exit(1); });
