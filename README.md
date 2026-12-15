@@ -27,3 +27,7 @@ produto, coluna, prazo e o primeiro nome do responsável. Nada de comentários, 
 ## Agenda de reuniões
 
 `site/reunioes.json` guarda a agenda do dia (`dia` em AAAA-MM-DD, `em`, `itens` com `h`, `tipo`, `cli`, `det`, `src`, `cs`, `com`, `obs`). A TV mostra o bloco "Reuniões de hoje" acima das atrasadas (reuniões que ainda vão acontecer ou começaram há menos de 1 h) somente quando `dia` é a data de hoje; agenda de outro dia não aparece. Para atualizar, basta trocar o arquivo e enviar para `main`.
+
+## Recado da gestão
+
+`site/recado.json` (`rec`, `por`) aparece no rodapé da TV. É uma cópia do recado do artefato; texto vazio esconde o rodapé.
