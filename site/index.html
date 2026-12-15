@@ -29,8 +29,8 @@ body{background:radial-gradient(1200px 520px at 0 0,var(--glow),transparent 70%)
 <div id="app"><div class="tv"><div class="tvw">Carregando…</div></div></div>
 <script>
 /* Página da TV do setor de Sourcing. Lê dados.json, gerado pelo robô do repositório a partir do Teamwork. */
-const TIMES={"Time Kitas":["275662","276146","276022","276050","276078"],"Time Max":["275505","276026","276145","276021","276148"]};
-const NOME={"275662":"Lucas","276146":"Filipe","276022":"Luiz","276050":"Jorgeha","276078":"Caio","275505":"Maxine","276026":"Matheus","276145":"César","276021":"Victor","276148":"Manu"};
+const TIMES={"Time Kitas":["275662","276146","276022","276050","276078"],"Time Max":["275505","276026","276145","276021","276148","274267","275510","258350"]};
+const NOME={"275662":"Lucas","276146":"Filipe","276022":"Luiz","276050":"Jorgeha","276078":"Caio","275505":"Maxine","276026":"Matheus","276145":"César","276021":"Victor","276148":"Manu","274267":"Arthur","275510":"Aubrey","258350":"Zhipeng"};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dS=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const hojeS=()=>dS(new Date()),somaD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return dS(d)};
