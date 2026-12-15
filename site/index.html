@@ -39,7 +39,7 @@ body{background:radial-gradient(1200px 520px at 0 0,var(--glow),transparent 70%)
 <script>
 /* Página da TV do setor de Sourcing. Lê dados.json, gerado pelo robô do repositório a partir do Teamwork. */
 const TIMES={"Time Kitas":["275662","276146","276022","276050","276078"],"Time Max":["275505","276026","276145","276021","276148","274267","275510","258350"]};
-const NOME={"275662":"Lucas","276146":"Filipe","276022":"Luiz","276050":"Jorgeha","276078":"Caio","275505":"Maxine","276026":"Matheus","276145":"César","276021":"Victor","276148":"Manu","274267":"Arthur","275510":"Aubrey","258350":"Zhipeng"};
+const NOME={"275662":"Kitas","276146":"Filipe","276022":"Luiz","276050":"Jorgeha","276078":"Caio","275505":"Max","276026":"Matheus","276145":"César","276021":"Victor","276148":"Manu","274267":"Arthur","275510":"Aubrey","258350":"Zhipeng"};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dS=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const hojeS=()=>dS(new Date()),somaD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return dS(d)};
@@ -64,7 +64,7 @@ function reun(){
  const vivas=its.filter(x=>mn(x.h)>nw-60),prox=vivas.find(x=>mn(x.h)>=nw&&x.obs!=="Cancelada");
  const NL=4,pgs=Math.max(1,Math.ceil(vivas.length/NL)),pg=PG%pgs,lp=vivas.slice(pg*NL,pg*NL+NL);
  const li=x=>{const canc=x.obs==="Cancelada",ja=mn(x.h)<nw;
-  return `<li class="${canc?"canc":ja?"ja":prox&&x.h===prox.h?"prox":""}"><b class="h">${esc(hh(x.h))}</b><span class="c"><b>${esc(x.cli)}</b><small>${esc([x.tipo,x.det,x.obs].filter(Boolean).join(" · "))}</small></span><i>${esc((x.src||"").split(" ")[0]||"—")}</i><em class="tp${x.tipo==="Sourcing Call"?" sc":""}">${x.tipo==="Sourcing Call"?"Call":"Onb."}</em></li>`};
+  return `<li class="${canc?"canc":ja?"ja":prox&&x.h===prox.h?"prox":""}"><b class="h">${esc(hh(x.h))}</b><span class="c"><b>${esc(x.cli)}</b><small>${esc([x.tipo,x.det,x.obs].filter(Boolean).join(" · "))}</small></span><i>${esc(({"Lucas Miguel":"Kitas","Rhaissa Max":"Max"})[x.src]||(x.src||"").split(" ")[0]||"—")}</i><em class="tp${x.tipo==="Sourcing Call"?" sc":""}">${x.tipo==="Sourcing Call"?"Call":"Onb."}</em></li>`};
  return `<section class="tvb tvr2"><h2>Reuniões de hoje<em>${its.length} no dia${prox?`, próxima às ${esc(hh(prox.h))}`:""}${pgs>1?`, página ${pg+1} de ${pgs}`:""}</em></h2>${vivas.length?`<ul class="tvg">${lp.map(li).join("")}</ul>`:`<p class="tvok">Sem mais reuniões hoje.</p>`}</section>`}
 function pinta(){
  const app=document.getElementById("app");
