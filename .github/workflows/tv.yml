@@ -19,6 +19,7 @@ concurrency:
 jobs:
   gerar:
     runs-on: ubuntu-latest
+    environment: github-pages   # o segredo TEAMWORK_API_KEY está guardado neste ambiente
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
