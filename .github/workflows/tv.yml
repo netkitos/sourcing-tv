@@ -13,13 +13,12 @@ permissions:
   id-token: write
   actions: write   # para a rodada chamar a seguinte
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   gerar:
     runs-on: ubuntu-latest
+    concurrency:
+      group: gerar
+      cancel-in-progress: true
     environment: github-pages   # o segredo TEAMWORK_API_KEY está guardado neste ambiente
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +38,9 @@ jobs:
   publicar:
     needs: gerar
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -47,12 +49,15 @@ jobs:
         uses: actions/deploy-pages@v4
 
   # Corrente: o agendamento (cron) do GitHub não é confiável, então cada rodada chama a próxima.
-  # Só em dias úteis, das 7h às 21h de Brasília. Uma rodada nova cancela a anterior (concurrency acima),
+  # Só em dias úteis, das 7h às 21h de Brasília. Uma espera nova cancela a anterior (concurrency do job),
   # por isso nunca há duas correntes ao mesmo tempo. Fora do horário a corrente para; o cron ou um envio a reinicia.
   proxima:
     needs: gerar
     if: always()
     runs-on: ubuntu-latest
+    concurrency:
+      group: corrente   # uma espera nova cancela a antiga: nunca há duas correntes
+      cancel-in-progress: true
     steps:
       - name: Esperar e chamar a próxima rodada
         env:
