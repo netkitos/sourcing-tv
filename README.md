@@ -23,3 +23,7 @@ produto, coluna, prazo e o primeiro nome do responsável. Nada de comentários, 
 - Atrasada = task aberta com prazo vencido. Purchase/Projeto Fechado não conta (é de outro setor).
 - Entregas = tasks concluídas no Teamwork (hoje, semana, mês).
 - Times e nomes ficam no topo do `<script>` de `site/index.html`.
+
+## Agenda de reuniões
+
+`site/reunioes.json` guarda a agenda do dia (`dia` em AAAA-MM-DD, `em`, `itens` com `h`, `tipo`, `cli`, `det`, `src`, `cs`, `com`, `obs`). A TV alterna entre o board e a agenda (20 s a cada minuto) somente quando `dia` é a data de hoje; agenda de outro dia não aparece. Para atualizar, basta trocar o arquivo e enviar para `main`.
