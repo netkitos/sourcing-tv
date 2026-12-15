@@ -45,7 +45,9 @@ const dS=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Strin
 const hojeS=()=>dS(new Date()),somaD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return dS(d)};
 const fS=x=>x?x.slice(8,10)+"/"+x.slice(5,7):"",fh=ms=>new Date(ms).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 const nomeP=id=>NOME[id]||"Outros";
-let D=null,PG=0,ERRO="",R=null;let REC="",V0=""; /* versão publicada: se mudar, a TV recarrega sozinha */
+let D=null,PG=0,ERRO="",R=null;let REC="",V0="";
+/* Time Max em duas páginas: Brasil 20 s, China 8 s (pedido do Kitas) */
+const CHINA=["274267","275510","258350"];let CH=false;function gira(){CH=!CH;pinta();setTimeout(gira,CH?8000:20000)} /* versão publicada: se mudar, a TV recarrega sozinha */
 /* próxima rodada do robô: a cada 10 min, dias úteis, das 7h às 20h59 de Brasília (igual ao cron do workflow) */
 const spP=ms=>{const o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",weekday:"short",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date(ms)).forEach(x=>o[x.type]=x.value);return o};
 const naJanela=ms=>{const o=spP(ms),h=+o.hour;return o.weekday!=="Sat"&&o.weekday!=="Sun"&&h>=7&&h<21};
@@ -75,7 +77,7 @@ function pinta(){
  const ab=id=>T.filter(t=>t.ids.includes(id)).length; /* maior carga primeiro */
  const pes=id=>{const l=T.filter(t=>t.ids.includes(id)),a=l.filter(atrasada).length,s=l.filter(naSem).length;
   return `<div class="tvp${a?" late":""}"><b>${esc(nomeP(id))}</b><span class="n">${l.length}</span><span class="a${a?"":" z"}">${a}</span><span class="s${s?"":" z"}">${s}</span>${eD(E.filter(t=>t.ids.includes(id))).map(v=>`<span class="e${v?"":" z"}">${v}</span>`).join("")}</div>`};
- const time=n=>{const ids=TIMES[n],l=T.filter(t=>t.ids.some(i=>ids.includes(i)));return `<section class="tvb"><h2>${esc(n)}<em>${l.length} abertas, ${l.filter(atrasada).length} atrasadas</em></h2><div class="tvp hd"><b></b><span>Abertas</span><span>Atras.</span><span>Semana</span><span>Entr. hoje</span><span>Entr. sem.</span><span>Entr. mês</span></div>${ids.slice().sort((x,y)=>ab(y)-ab(x)).map(pes).join("")}</section>`};
+ const time=n=>{const ids=TIMES[n],l=T.filter(t=>t.ids.some(i=>ids.includes(i))),temCh=ids.some(i=>CHINA.includes(i)),vis=temCh?ids.filter(i=>CHINA.includes(i)===CH):ids;return `<section class="tvb"><h2>${esc(n)}<em>${temCh?(CH?"China · página 2 de 2 · ":"Brasil · página 1 de 2 · "):""}${l.length} abertas, ${l.filter(atrasada).length} atrasadas</em></h2><div class="tvp hd"><b></b><span>Abertas</span><span>Atras.</span><span>Semana</span><span>Entr. hoje</span><span>Entr. sem.</span><span>Entr. mês</span></div>${vis.slice().sort((x,y)=>ab(y)-ab(x)).map(pes).join("")}</section>`};
  const tr=temR(),NL=tr?2:7,pgs=Math.max(1,Math.ceil(late.length/NL)),pg=PG%pgs,lp=late.slice(pg*NL,pg*NL+NL);
  const velho=Date.now()-D.em>45*60000;
  app.innerHTML=`<div class="tv${REC?" comrec":""}"><header class="tvh"><div class="tvt"><b>Sourcing</b><span>Chinalink · SOURCING TASK</span></div><div class="tvc"><b>${fh(Date.now())}</b><span>${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"})}</span></div><div class="tva"><span class="${velho?"velho":""}">${velho?"Dados de ":"Teamwork lido às "}${fh(D.em)}${velho?", sem atualização recente":""}</span><span class="prox">${proxima()}</span></div></header>
@@ -86,7 +88,7 @@ function pinta(){
  <section class="tvb"><h2>Entregas<em>${D.evOk?"PL e simulação enviadas ou task concluída":"tasks concluídas no Teamwork"}</em></h2><div class="tve"><div><b>${tot[0]}</b><span>hoje</span></div><div><b>${tot[1]}</b><span>na semana</span></div><div><b>${tot[2]}</b><span>no mês</span></div></div></section></div></div></div>`;
 }
 async function le(){try{const r=await fetch("dados.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("sem dados");const j=await r.json();if(!j||!Array.isArray(j.tasks))throw new Error("formato");if(j.v&&V0&&j.v!==V0){location.reload();return}if(j.v)V0=j.v;D=j;ERRO="";try{const q=await fetch("reunioes.json?t="+Date.now(),{cache:"no-store"});R=q.ok?await q.json():null}catch(e){R=null}try{const q=await fetch("recado.json?t="+Date.now(),{cache:"no-store"});REC=q.ok?String((await q.json()).rec||""):""}catch(e){REC=""}}catch(e){if(!D)ERRO="Ainda não há dados publicados. O robô do repositório precisa rodar uma vez."}pinta()}
-le();setInterval(le,60000);setInterval(()=>{PG++;pinta()},20000);
+le();setInterval(le,60000);setTimeout(gira,20000);setInterval(()=>{PG++;pinta()},20000);
 </script>
 </body>
 </html>
