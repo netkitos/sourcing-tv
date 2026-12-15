@@ -11,6 +11,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write   # para a rodada chamar a seguinte
 
 concurrency:
   group: pages
@@ -44,3 +45,25 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # Corrente: o agendamento (cron) do GitHub não é confiável, então cada rodada chama a próxima.
+  # Só em dias úteis, das 7h às 21h de Brasília. Uma rodada nova cancela a anterior (concurrency acima),
+  # por isso nunca há duas correntes ao mesmo tempo. Fora do horário a corrente para; o cron ou um envio a reinicia.
+  proxima:
+    needs: gerar
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Esperar e chamar a próxima rodada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dia=$(TZ=America/Sao_Paulo date +%u)
+          hora=$(TZ=America/Sao_Paulo date +%-H)
+          if [ "$dia" -gt 5 ] || [ "$hora" -lt 7 ] || [ "$hora" -ge 21 ]; then
+            echo "Fora do horário: a corrente para aqui."
+            exit 0
+          fi
+          sleep 480
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/tv.yml/dispatches" -f ref=main
+          echo "Próxima rodada chamada."

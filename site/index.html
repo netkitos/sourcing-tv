@@ -49,7 +49,7 @@ let D=null,PG=0,ERRO="",R=null;let REC="",V0=""; /* versão publicada: se mudar,
 /* próxima rodada do robô: a cada 10 min, dias úteis, das 7h às 20h59 de Brasília (igual ao cron do workflow) */
 const spP=ms=>{const o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",weekday:"short",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date(ms)).forEach(x=>o[x.type]=x.value);return o};
 const naJanela=ms=>{const o=spP(ms),h=+o.hour;return o.weekday!=="Sat"&&o.weekday!=="Sun"&&h>=7&&h<21};
-function proxima(){const P=6e5;let t=Math.ceil((Date.now()+6e4)/P)*P,n=0;while(!naJanela(t)&&n++<1100)t+=P;
+function proxima(){const P=6e5;let t=Math.max(Date.now()+6e4,((D&&D.em)||Date.now())+P),n=0;while(!naJanela(t)&&n++<1100)t+=P;
  const d=new Date(t),hoje=d.toDateString()===new Date().toDateString();
  return "próxima por volta de "+(hoje?"":d.toLocaleDateString("pt-BR",{weekday:"long"})+", ")+fh(t)}
 /* atraso em Purchase/Projeto Fechado é de outro setor: não conta para o sourcing */
