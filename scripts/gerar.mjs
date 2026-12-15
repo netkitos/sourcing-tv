@@ -24,12 +24,22 @@ async function pagina(caminho, params) {
 }
 
 async function todas(params) {
-  const tasks = [];
-  for (let page = 1; page <= 10; page++) {
-    const j = await pagina("/projects/api/v3/tasks.json", { projectIds: PROJETO, pageSize: 500, page, ...params });
-    tasks.push(...(j.tasks || []));
-    if (!(j.meta && j.meta.page && j.meta.page.hasMore) || process.env.TW_MOCK) break;
-  }
+  // Ordem fixa (data de criação) para as páginas não se sobreporem; se a API recusar o parâmetro, segue sem ele.
+  // De qualquer forma, cada task conta uma vez só (já vi a API devolver repetidas e inflar as entregas).
+  const le = async (extra) => {
+    const tasks = [];
+    for (let page = 1; page <= 10; page++) {
+      const j = await pagina("/projects/api/v3/tasks.json", { projectIds: PROJETO, pageSize: 500, page, ...extra, ...params });
+      tasks.push(...(j.tasks || []));
+      if (!(j.meta && j.meta.page && j.meta.page.hasMore) || process.env.TW_MOCK) break;
+    }
+    return tasks;
+  };
+  let bruto;
+  try { bruto = await le({ orderBy: "createdat", orderMode: "asc" }); }
+  catch (e) { console.log(`AVISO: ordenação recusada (${e.message}); lendo sem ordem.`); bruto = await le({}); }
+  const vistos = new Set(), tasks = bruto.filter((t) => !vistos.has(t.id) && vistos.add(t.id));
+  if (tasks.length !== bruto.length) console.log(`AVISO: a API devolveu ${bruto.length - tasks.length} tasks repetidas; contei cada uma só uma vez.`);
   return { tasks };
 }
 
