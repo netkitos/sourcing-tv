@@ -13,6 +13,7 @@ const diaSP = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: FUSO, year: "n
 async function pagina(caminho, params) {
   if (process.env.TW_MOCK) {
     const m = JSON.parse(await readFile(process.env.TW_MOCK, "utf8"));
+    if (caminho.includes("latestactivity")) return { activities: m.atividades || [] };
     if (caminho.includes("comments")) return { comments: (m.comentarios || []).filter((c) => String(c.body || "").includes(params.searchTerm)) };
     return params.completedOnly ? m.concluidas : m.abertas;
   }
@@ -90,6 +91,32 @@ async function evidencias(desde) {
   return m;
 }
 
+// Histórico de conclusões e reaberturas das tasks do projeto (atividades), desde o mês anterior.
+// Devolve { idDaTask: [{ tipo: "completed" | "reopened", ms }] } em ordem de data.
+async function historico(desde) {
+  const m = {}, de = Date.parse(desde + "T00:00:00Z") || 0;
+  let n = 0, fim = false;
+  for (let page = 1; page <= 40 && !fim; page++) {
+    const j = await pagina(`/projects/api/v3/projects/${PROJETO}/latestactivity.json`, { startDate: desde + "T00:00:00Z", logItemTypes: "task", orderBy: "date", orderMode: "desc", pageSize: 500, page });
+    const as = j.activities || [];
+    if (page === 1 && as[0]) console.log(`atividades: campos ${Object.keys(as[0]).join(", ")}`);
+    for (const a of as) {
+      const ms = Date.parse(a.dateTime || a.datetime || a.date || "") || 0;
+      if (!ms) continue;
+      if (ms < de) { fim = true; continue; } // veio em ordem decrescente: daqui para trás não interessa
+      const tipo = a.activityType || a.activitytype, it = a.item || {}, id = it.id || a.itemId;
+      if ((tipo !== "completed" && tipo !== "reopened") || !id) continue;
+      if (it.type && it.type !== "tasks" && it.type !== "task") continue;
+      (m[String(id)] || (m[String(id)] = [])).push({ tipo, ms });
+      n++;
+    }
+    if (!as.length || !(j.meta && j.meta.page && j.meta.page.hasMore) || process.env.TW_MOCK) break;
+  }
+  for (const l of Object.values(m)) l.sort((a, b) => a.ms - b.ms);
+  console.log(`atividades de conclusão e reabertura: ${n} em ${Object.keys(m).length} tasks`);
+  return m;
+}
+
 async function main() {
   if (!KEY && !process.env.TW_MOCK) throw new Error("Falta o segredo TEAMWORK_API_KEY no repositório.");
   const hoje = new Date();
@@ -109,13 +136,46 @@ async function main() {
     return { cli: n.cli, prod: n.prod, col, ids: idsDe(t), prazo: data(t.dueDate), rb: t.status === "reopened" ? 1 : 0 };
   }).filter((t) => t.col && t.col !== "Done");
 
-  const ent = fe.tasks.filter((t) => t.completedAt).map((t) => ({ ids: idsDe(t), dia: diaSP(new Date(t.completedAt)) }));
+  // Reaberturas: a entrega vale na data em que foi concluída pela PRIMEIRA vez. Fechar de novo uma task
+  // que o comercial reabriu não é entrega nova (senão ela contaria como "entrega de hoje").
+  let hist = {}, rbOk = true;
+  try { hist = await historico(desde); }
+  catch (e) { rbOk = false; console.log(`AVISO: não li as atividades (${e.message}); sem contagem de reabertas.`); }
+  // null = nunca foi reaberta no período; 0 = a primeira conclusão é anterior ao período; senão, ms da primeira conclusão.
+  const primeira = (id) => {
+    const l = hist[String(id)] || [];
+    if (!l.some((a) => a.tipo === "reopened")) return null;
+    return l[0].tipo === "completed" ? l[0].ms : 0;
+  };
+  const reab = [], porId = new Map([...ab.tasks, ...fe.tasks].map((t) => [String(t.id), t]));
+  for (const [id, l] of Object.entries(hist)) {
+    const t = porId.get(id), dias = new Set(l.filter((a) => a.tipo === "reopened").map((a) => diaSP(new Date(a.ms))));
+    if (t) for (const dia of dias) reab.push({ ids: idsDe(t), dia });
+  }
+  let corrigidas = 0;
+  const ent = [];
+  for (const t of fe.tasks) {
+    if (!t.completedAt) continue;
+    const p = primeira(t.id);
+    if (p === 0) { corrigidas++; continue; }
+    if (p) corrigidas++;
+    ent.push({ ids: idsDe(t), dia: diaSP(new Date(p || t.completedAt)) });
+  }
   // Task ainda aberta, mas com PL e simulação nos comentários, também é entrega (data da simulação).
+  // Task reaberta e ainda aberta: a entrega original continua valendo, na data dela.
+  const jaConta = new Set();
+  for (const t of ab.tasks) {
+    const p = primeira(t.id);
+    if (p == null) continue;
+    jaConta.add(String(t.id));
+    if (p) ent.push({ ids: idsDe(t), dia: diaSP(new Date(p)) });
+  }
   let entAbertas = 0, evOk = true;
   try {
     const ev = await evidencias(desde), fechadas = new Set(fe.tasks.map((t) => String(t.id)));
     for (const t of ab.tasks) {
       const o = ev[String(t.id)];
+      if (jaConta.has(String(t.id))) continue;
       if (!o || !o.pl || !o.sim || fechadas.has(String(t.id))) continue;
       ent.push({ ids: idsDe(t), dia: diaSP(new Date(o.sim)) });
       entAbertas++;
@@ -129,7 +189,8 @@ async function main() {
   if (ab.tasks.length && !tasks.length) throw new Error(`Li ${ab.tasks.length} tasks mas nenhuma tem coluna do workflow ${WORKFLOW}. Campos da primeira: ${Object.keys(ab.tasks[0]).join(", ")}`);
   if (tasks.length && !tasks.some((t) => t.ids.length)) throw new Error(`Nenhuma task veio com responsável. Campos da primeira: ${Object.keys(ab.tasks[0]).join(", ")}`);
 
-  await writeFile(new URL("../site/dados.json", import.meta.url), JSON.stringify({ em: Date.now(), v: process.env.GITHUB_SHA || "", desde, evOk, tasks, ent }));
-  console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}), concluídas desde ${desde}: ${ent.length - entAbertas}, abertas com PL e simulação: ${entAbertas}`);
+  await writeFile(new URL("../site/dados.json", import.meta.url), JSON.stringify({ em: Date.now(), v: process.env.GITHUB_SHA || "", desde, evOk, rbOk, tasks, ent, reab }));
+  console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}), entregas desde ${desde}: ${ent.length - entAbertas}, abertas com PL e simulação: ${entAbertas}`);
+  console.log(`reaberturas no período: ${reab.length}; entregas com data corrigida para a primeira conclusão: ${corrigidas}; reabertas ainda abertas: ${jaConta.size}`);
 }
 main().catch((e) => { console.error(String(e && e.message || e)); process.exit(1); });
