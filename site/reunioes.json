@@ -1,136 +1,46 @@
 {
- "dia": "2026-12-15",
- "em": "15/12 às 9h45",
+ "dia": "2026-12-16",
+ "em": "16/12 às 8h05",
  "fonte": "Agenda diária · Sourcing & Onboarding",
  "itens": [
   {
    "h": "10:00",
-   "tipo": "Sourcing Call",
-   "cli": "Ascensa Incorporadora",
-   "det": "construção civil · Canton 2027",
-   "src": "Victor Farias",
-   "cs": "Lais Dias",
-   "com": "Lais Dias",
-   "obs": ""
-  },
-  {
-   "h": "10:00",
    "tipo": "Onboarding",
-   "cli": "Acomix Produtos Siderúrgicos",
-   "det": "Sorriso/MT",
-   "src": "Lucas Miguel",
-   "cs": "Lucas Santana",
-   "com": "Alana Dezena",
-   "obs": ""
-  },
-  {
-   "h": "10:00",
-   "tipo": "Onboarding",
-   "cli": "Lumen Eletropostos",
-   "det": "Cuiabá/MT",
-   "src": "Jorgeha Brito",
-   "cs": "Gabrielle Stecca",
-   "com": "Lais Ferreira",
-   "obs": ""
-  },
-  {
-   "h": "10:00",
-   "tipo": "Onboarding",
-   "cli": "SCITEC Ensaios de Materiais",
-   "det": "",
-   "src": "Caio Santos",
-   "cs": "Isabelle Mandira",
-   "com": "Gabrielly Silva",
-   "obs": ""
-  },
-  {
-   "h": "10:00",
-   "tipo": "Onboarding",
-   "cli": "A C S Gomes · Instituto Move",
-   "det": "Canton Fair · smartwatch, pulseira, moto elétrica",
-   "src": "Filipe Lima",
-   "cs": "Alex Assumpção",
-   "com": "Antonio Pereira",
-   "obs": ""
-  },
-  {
-   "h": "11:00",
-   "tipo": "Sourcing Call",
-   "cli": "Logiscom",
-   "det": "empilhadeiras e baterias",
-   "src": "",
-   "cs": "Gustavo Merighi",
-   "com": "Gustavo Merighi",
-   "obs": "Cancelada"
-  },
-  {
-   "h": "14:00",
-   "tipo": "Sourcing Call",
-   "cli": "R L SAT Antenas",
-   "det": "",
-   "src": "Lucas Miguel",
-   "cs": "",
-   "com": "Lais Ferreira",
-   "obs": ""
-  },
-  {
-   "h": "14:00",
-   "tipo": "Onboarding",
-   "cli": "OBM Importadora e Distribuidora",
-   "det": "motopeças",
+   "cli": "João Adriano dos Santos",
+   "det": "scooters elétricas · Cascavel/PR",
    "src": "Luiz Felipe",
    "cs": "Gabrielle Stecca",
-   "com": "Gabriel Silva",
+   "com": "Gabrielle Stecca, Gabriel Silva",
    "obs": ""
   },
   {
-   "h": "14:30",
+   "h": "10:00",
    "tipo": "Onboarding",
-   "cli": "Galeazzo · Brazil Home Living",
-   "det": "",
-   "src": "Rhaissa Max",
-   "cs": "Sally Sepulveda",
-   "com": "",
-   "obs": "Presencial"
-  },
-  {
-   "h": "16:00",
-   "tipo": "Onboarding",
-   "cli": "P&D Brasil Imports",
-   "det": "aquarismo e pet",
-   "src": "Cesar da Silva",
+   "cli": "Prado Construção de Edifícios",
+   "det": "cliente Marcelo Prado",
+   "src": "Victor Farias",
    "cs": "Alex Assumpção",
-   "com": "Marcelo dos Santos",
+   "com": "Alex Assumpção, Gustavo Merighi",
    "obs": ""
   },
   {
-   "h": "16:00",
+   "h": "10:00",
    "tipo": "Onboarding",
-   "cli": "E.G.J. Simões EPI's",
-   "det": "",
-   "src": "Emanuela Santos",
-   "cs": "Lucas Santana",
-   "com": "Alana Dezena, Danilo Andrade",
-   "obs": ""
-  },
-  {
-   "h": "18:00",
-   "tipo": "Onboarding",
-   "cli": "Inovação Estúdio Têxtil",
-   "det": "insumos sublimação/DTF · Santa Maria/RS",
-   "src": "Alan Prado",
-   "cs": "Alex Assumpção",
-   "com": "Alana Dezena",
-   "obs": ""
-  },
-  {
-   "h": "18:00",
-   "tipo": "Onboarding",
-   "cli": "M L F Neto · Clínica Odontológica Dr. Mario Freire",
-   "det": "Jaboatão/PE",
+   "cli": "Plasc Embalagens",
+   "det": "Canton Fair + Chinaplas",
    "src": "Caio Santos",
-   "cs": "Lucas Santana",
-   "com": "Christiano Freire",
+   "cs": "Isabelle Mandira",
+   "com": "Alana Dezena, Danilo Andrade, Ana Paula",
+   "obs": ""
+  },
+  {
+   "h": "15:00",
+   "tipo": "Onboarding",
+   "cli": "Minuzzo Advocacia",
+   "det": "Canton Fair · sem produto",
+   "src": "Jorgeha Brito",
+   "cs": "Isabelle Mandira",
+   "com": "Lais Dias, Danilo Andrade, Ana Paula",
    "obs": ""
   }
  ]
