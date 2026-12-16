@@ -68,9 +68,11 @@ const data = (s) => (/^\d{4}-\d\d-\d\d/.test(s || "") ? s.slice(0, 10) : "");
 // link de simulação ("app/tasks/"), link de PL ou arquivo ("sharepoint"), "catalogo", e preço ("usd", "preço").
 // Devolve m = { idDaTask: { sim, pl, cat, pr } } (ms do mais recente de cada tipo) e
 // lista = { idDaTask: [{ ms, autor }] } com todos, para achar o que foi entregue depois de cada reabertura.
+// Código de rastreio: sequência com 8 ou mais dígitos, com ou sem letras em volta (ex.: 3406617594, JYM800113254150).
+const COD_RASTREIO = /(^|[^0-9A-Za-z])[A-Za-z]{0,6}\d{8,}[A-Za-z]{0,4}(?![0-9A-Za-z])/;
 async function evidencias(desde) {
-  const m = {}, lista = {}, de = Date.parse(desde + "T00:00:00Z") || 0;
-  for (const [termo, k] of [["app/tasks/", "sim"], ["sharepoint", "pl"], ["catalogo", "cat"], ["usd", "pr"], ["preço", "pr"]]) {
+  const m = {}, lista = {}, amostras = {}, de = Date.parse(desde + "T00:00:00Z") || 0;
+  for (const [termo, k] of [["app/tasks/", "sim"], ["sharepoint", "pl"], ["catalogo", "cat"], ["usd", "pr"], ["preço", "pr"], ["rastreio", "am"]]) {
     let n = 0;
     for (let page = 1; page <= 8; page++) {
       const j = await pagina("/projects/api/v3/comments.json", { searchTerm: termo, updatedAfter: desde + "T00:00:00Z", pageSize: 500, page });
@@ -85,6 +87,11 @@ async function evidencias(desde) {
         if (!id || ms < de) continue;
         const pb = c.postedBy != null ? c.postedBy : c.postedByUserId != null ? c.postedByUserId : c.userId;
         const autor = pb && typeof pb === "object" ? String(pb.id || "") : pb != null ? String(pb) : "";
+        if (k === "am") {
+          // Amostra (Kitas, 16/12): só vale o comentário que traz o código de rastreio, não o que pede ou cobra o código.
+          if (COD_RASTREIO.test(String(c.body || ""))) (amostras[String(id)] || (amostras[String(id)] = [])).push({ ms, autor });
+          n++; continue;
+        }
         const o = m[String(id)] || (m[String(id)] = {});
         if (!o[k] || ms > o[k]) o[k] = ms;
         (lista[String(id)] || (lista[String(id)] = [])).push({ ms, autor, k });
@@ -95,7 +102,7 @@ async function evidencias(desde) {
     console.log(`comentários "${termo}" em tasks do projeto: ${n}`);
   }
   for (const l of Object.values(lista)) l.sort((a, b) => a.ms - b.ms);
-  return { m, lista };
+  return { m, lista, amostras };
 }
 
 // Histórico de conclusões e reaberturas das tasks do projeto (atividades), desde o mês anterior.
@@ -155,10 +162,10 @@ async function main() {
   }).filter((t) => t.col && t.col !== "Done");
 
   // Histórico de conclusões e reaberturas, e evidências (comentários com PL, simulação, catálogo ou preço).
-  let hist = {}, rbOk = true, ev = {}, lista = {}, evOk = true;
+  let hist = {}, rbOk = true, ev = {}, lista = {}, amostras = {}, evOk = true;
   try { hist = await historico(desde); }
   catch (e) { rbOk = false; console.log(`AVISO: não li as atividades (${e.message}); sem reabertas nem entregas review.`); }
-  try { ({ m: ev, lista } = await evidencias(desde)); }
+  try { ({ m: ev, lista, amostras } = await evidencias(desde)); }
   catch (e) { evOk = false; console.log(`AVISO: não li os comentários (${e.message}); entregas contam só as tasks concluídas.`); }
 
   const reab = [], porId = new Map([...ab.tasks, ...fe.tasks].map((t) => [String(t.id), t]));
@@ -175,9 +182,11 @@ async function main() {
   const ent = [], fechadas = new Set(fe.tasks.map((t) => String(t.id)));
   const DEPOIS = new Set(["Cliente", "Amostra", "Purchase/Projeto Fechado", "Done"]);
   const colDe = (t) => { const st = (t.workflowStages || []).find((w) => w.workflowId === WORKFLOW) || (t.workflowStages || [])[0]; return (st && STG[st.stageId]) || ""; };
-  let nNova = 0, nRev = 0, nCat = 0, fora = 0;
+  let nNova = 0, nRev = 0, nCat = 0, fora = 0, nAm = 0;
   for (const t of [...fe.tasks, ...ab.tasks.filter((x) => !fechadas.has(String(x.id)))]) {
     const id = String(t.id), ids = idsDe(t), fechada = fechadas.has(id), l = hist[id] || [], o = ev[id];
+    // AMOSTRA (a: 1): o responsável registrou o código de rastreio da amostra. Uma por dia por task.
+    for (const dia of new Set((amostras[id] || []).filter((c) => !c.autor || ids.includes(c.autor)).map((c) => diaSP(new Date(c.ms))))) { ent.push({ ids, dia, a: 1 }); nAm++; }
     const rs = l.filter((a) => a.tipo === "reopened");
     if (!rs.length) {
       // nunca reaberta no período
@@ -222,11 +231,11 @@ async function main() {
   }
 
   await writeFile(new URL("../site/dados.json", import.meta.url), JSON.stringify({ em: Date.now(), v: process.env.GITHUB_SHA || "", desde, evOk, rbOk, tasks, ent, reab, nomes }));
-  console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}); entregas desde ${desde}: ${nNova} novas (${nCat} só com catálogo) e ${nRev} review; reabertas com a 1ª entrega antes do período: ${fora}`);
+  console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}); entregas desde ${desde}: ${nNova} novas (${nCat} só com catálogo) e ${nRev} review e ${nAm} amostra; reabertas com a 1ª entrega antes do período: ${fora}`);
   // Totais como a TV mostra (hoje, semana desde segunda, mês), para conferir no log.
   const h = diaSP(hoje), dS = new Date(h + "T12:00:00Z"); dS.setUTCDate(dS.getUTCDate() - ((dS.getUTCDay() + 6) % 7));
   const seg = dS.toISOString().slice(0, 10), m1 = h.slice(0, 8) + "01";
   const tot = (l) => [l.filter((x) => x.dia === h).length, l.filter((x) => x.dia >= seg && x.dia <= h).length, l.filter((x) => x.dia >= m1 && x.dia <= h).length].join(" / ");
-  console.log(`hoje / semana / mês: novas ${tot(ent.filter((x) => !x.r))}; review ${tot(ent.filter((x) => x.r))}; reabertas ${tot(reab)}`);
+  console.log(`hoje / semana / mês: novas ${tot(ent.filter((x) => !x.r && !x.a))}; review ${tot(ent.filter((x) => x.r))}; amostra ${tot(ent.filter((x) => x.a))}; reabertas ${tot(reab)}`);
 }
 main().catch((e) => { console.error(String(e && e.message || e)); process.exit(1); });
