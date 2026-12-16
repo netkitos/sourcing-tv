@@ -136,67 +136,63 @@ async function main() {
     return { cli: n.cli, prod: n.prod, col, ids: idsDe(t), prazo: data(t.dueDate), rb: t.status === "reopened" ? 1 : 0 };
   }).filter((t) => t.col && t.col !== "Done");
 
-  // Reaberturas: a entrega vale na data em que foi concluída pela PRIMEIRA vez. Fechar de novo uma task
-  // que o comercial reabriu não é entrega nova (senão ela contaria como "entrega de hoje").
-  let hist = {}, rbOk = true;
+  // Histórico de conclusões e reaberturas, e evidências (comentários com PL e simulação).
+  let hist = {}, rbOk = true, ev = {}, evOk = true;
   try { hist = await historico(desde); }
   catch (e) { rbOk = false; console.log(`AVISO: não li as atividades (${e.message}); sem contagem de reabertas.`); }
-  // null = nunca foi reaberta no período; 0 = a primeira conclusão é anterior ao período; senão, ms da primeira conclusão.
-  const primeira = (id) => {
-    const l = hist[String(id)] || [];
-    if (!l.some((a) => a.tipo === "reopened")) return null;
-    return l[0].tipo === "completed" ? l[0].ms : 0;
-  };
+  try { ev = await evidencias(desde); }
+  catch (e) { evOk = false; console.log(`AVISO: não li os comentários (${e.message}); entregas contam só as tasks concluídas.`); }
+
   const reab = [], porId = new Map([...ab.tasks, ...fe.tasks].map((t) => [String(t.id), t]));
   for (const [id, l] of Object.entries(hist)) {
     const t = porId.get(id), dias = new Set(l.filter((a) => a.tipo === "reopened").map((a) => diaSP(new Date(a.ms))));
     if (t) for (const dia of dias) reab.push({ ids: idsDe(t), dia });
   }
-  let corrigidas = 0;
-  const ent = [];
+
+  // Task que foi reaberta: fechar de novo SEM simulação nova não é entrega nova (ex.: o comercial reabre só
+  // para pedir uma foto da PL). Nesse caso a entrega continua na data da conclusão anterior à reabertura.
+  // Com simulação nova depois da reabertura, vale a regra normal (é retrabalho entregue).
+  // Devolve null (regra normal) ou { ms } da conclusão anterior (ms 0 = anterior ao período lido).
+  const anterior = (id) => {
+    const l = hist[String(id)] || [], rs = l.filter((a) => a.tipo === "reopened");
+    if (!rs.length || !evOk) return null;
+    const ultR = rs[rs.length - 1].ms, o = ev[String(id)];
+    if (o && o.sim > ultR) return null;
+    const cs = l.filter((a) => a.tipo === "completed" && a.ms < ultR);
+    return { ms: cs.length ? cs[cs.length - 1].ms : 0 };
+  };
+
+  const ent = [], fechadas = new Set(fe.tasks.map((t) => String(t.id)));
+  let voltaram = 0, fora = 0, entAbertas = 0;
   for (const t of fe.tasks) {
     if (!t.completedAt) continue;
-    const p = primeira(t.id);
-    if (p === 0) { corrigidas++; continue; }
-    if (p) corrigidas++;
-    ent.push({ ids: idsDe(t), dia: diaSP(new Date(p || t.completedAt)) });
+    const a = anterior(t.id);
+    if (a && !a.ms) { fora++; continue; }
+    if (a) voltaram++;
+    ent.push({ ids: idsDe(t), dia: diaSP(new Date(a ? a.ms : t.completedAt)) });
   }
-  // Task ainda aberta, mas com PL e simulação nos comentários, também é entrega (data da simulação).
-  // Task reaberta e ainda aberta: a entrega original continua valendo, na data dela.
-  const jaConta = new Set();
+  // Task ainda aberta: entrega se tem PL e simulação nos comentários (data da simulação) ou, se foi
+  // reaberta sem simulação nova, na data em que tinha sido concluída.
   for (const t of ab.tasks) {
-    const p = primeira(t.id);
-    if (p == null) continue;
-    jaConta.add(String(t.id));
-    if (p) ent.push({ ids: idsDe(t), dia: diaSP(new Date(p)) });
+    if (fechadas.has(String(t.id))) continue;
+    const a = anterior(t.id), o = ev[String(t.id)];
+    if (a && a.ms) { ent.push({ ids: idsDe(t), dia: diaSP(new Date(a.ms)) }); voltaram++; entAbertas++; }
+    else if (o && o.pl && o.sim) { ent.push({ ids: idsDe(t), dia: diaSP(new Date(o.sim)) }); entAbertas++; }
   }
-  let entAbertas = 0, evOk = true;
-  try {
-    const ev = await evidencias(desde), fechadas = new Set(fe.tasks.map((t) => String(t.id)));
-    for (const t of ab.tasks) {
-      const o = ev[String(t.id)];
-      if (jaConta.has(String(t.id))) continue;
-      if (!o || !o.pl || !o.sim || fechadas.has(String(t.id))) continue;
-      ent.push({ ids: idsDe(t), dia: diaSP(new Date(o.sim)) });
-      entAbertas++;
-    }
-  } catch (e) {
-    evOk = false;
-    console.log(`AVISO: não li os comentários (${e.message}); entregas contam só as tasks concluídas.`);
-  }
+
 
   // Aviso cedo: se a API mudou de formato, falha em vez de publicar uma TV zerada.
   if (ab.tasks.length && !tasks.length) throw new Error(`Li ${ab.tasks.length} tasks mas nenhuma tem coluna do workflow ${WORKFLOW}. Campos da primeira: ${Object.keys(ab.tasks[0]).join(", ")}`);
   if (tasks.length && !tasks.some((t) => t.ids.length)) throw new Error(`Nenhuma task veio com responsável. Campos da primeira: ${Object.keys(ab.tasks[0]).join(", ")}`);
 
   await writeFile(new URL("../site/dados.json", import.meta.url), JSON.stringify({ em: Date.now(), v: process.env.GITHUB_SHA || "", desde, evOk, rbOk, tasks, ent, reab }));
-  console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}), entregas desde ${desde}: ${ent.length - entAbertas}, abertas com PL e simulação: ${entAbertas}`);
+  console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}), entregas desde ${desde}: ${ent.length - entAbertas}, abertas que contam como entrega: ${entAbertas}`);
   // Totais como a TV mostra (hoje, semana desde segunda, mês), para conferir no log.
   const h = diaSP(hoje), dS = new Date(h + "T12:00:00Z"); dS.setUTCDate(dS.getUTCDate() - ((dS.getUTCDay() + 6) % 7));
   const seg = dS.toISOString().slice(0, 10), m1 = h.slice(0, 8) + "01";
   const tot = (l) => [l.filter((x) => x.dia === h).length, l.filter((x) => x.dia >= seg && x.dia <= h).length, l.filter((x) => x.dia >= m1 && x.dia <= h).length].join(" / ");
   const antiga = fe.tasks.filter((t) => t.completedAt).map((t) => ({ dia: diaSP(new Date(t.completedAt)) }));
   console.log(`entregas hoje / semana / mês: ${tot(ent)} (só pela data de conclusão, sem olhar reaberturas, as concluídas dariam ${tot(antiga)}); reabertas: ${tot(reab)}`);
-  console.log(`reaberturas no período: ${reab.length}; entregas com data corrigida para a primeira conclusão: ${corrigidas}; reabertas ainda abertas: ${jaConta.size}`);
+  console.log(`reaberturas no período: ${reab.length}; entregas mantidas na data anterior à reabertura (sem simulação nova): ${voltaram}; fora do período por esse motivo: ${fora}`);
 }
 main().catch((e) => { console.error(String(e && e.message || e)); process.exit(1); });
