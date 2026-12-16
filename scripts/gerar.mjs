@@ -141,7 +141,8 @@ async function main() {
   const desde = pm.toISOString().slice(0, 8) + "01";
 
   const ab = await todas({});
-  const fe = await todas({ includeCompletedTasks: true, completedOnly: true, completedAfter: desde });
+  // showCompletedLists: quando a última task de uma lista é concluída, o Teamwork conclui a lista e esconde as tasks dela.
+  const fe = await todas({ includeCompletedTasks: true, completedOnly: true, completedAfter: desde, showCompletedLists: true });
 
   let semColuna = 0;
   const tasks = ab.tasks.map((t) => {
