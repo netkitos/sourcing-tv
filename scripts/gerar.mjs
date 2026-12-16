@@ -193,6 +193,12 @@ async function main() {
       const fim = rs[i + 1] ? rs[i + 1].ms : Infinity, e = cands.find((c) => c.ms > r.ms && c.ms < fim);
       if (e) { ent.push({ ids, dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; }
     });
+    // Diagnóstico: task concluída hoje que não gerou entrega com a data de hoje (para explicar "entreguei e não contou").
+    if (fechada && t.completedAt && diaSP(new Date(t.completedAt)) === diaSP(new Date())) {
+      const hj = diaSP(new Date()), f = (ms) => new Date(ms).toISOString().slice(5, 16);
+      const temHoje = cands.some((c) => diaSP(new Date(c.ms)) === hj);
+      console.log(`concluída hoje ${id} [${ids.join("+")}]: hist ${l.map((a) => a.tipo[0] + f(a.ms)).join(" ")} | respostas do responsável ${cands.map((c) => c.k + f(c.ms)).join(" ") || "nenhuma"} | todas ${(lista[id] || []).length}${temHoje ? "" : " | SEM resposta de hoje"}`);
+    }
   }
 
   // Aviso cedo: se a API mudou de formato, falha em vez de publicar uma TV zerada.
