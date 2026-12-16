@@ -94,26 +94,36 @@ async function evidencias(desde) {
 // Histórico de conclusões e reaberturas das tasks do projeto (atividades), desde o mês anterior.
 // Devolve { idDaTask: [{ tipo: "completed" | "reopened", ms }] } em ordem de data.
 async function historico(desde) {
-  const m = {}, de = Date.parse(desde + "T00:00:00Z") || 0;
-  let n = 0, fim = false;
-  for (let page = 1; page <= 40 && !fim; page++) {
-    const j = await pagina(`/projects/api/v3/projects/${PROJETO}/latestactivity.json`, { startDate: desde + "T00:00:00Z", logItemTypes: "task", orderBy: "date", orderMode: "desc", pageSize: 500, page });
-    const as = j.activities || [];
-    if (page === 1 && as[0]) console.log(`atividades: campos ${Object.keys(as[0]).join(", ")}`);
-    for (const a of as) {
-      const ms = Date.parse(a.dateTime || a.datetime || a.date || "") || 0;
-      if (!ms) continue;
-      if (ms < de) { fim = true; continue; } // veio em ordem decrescente: daqui para trás não interessa
-      const tipo = a.activityType || a.activitytype, it = a.item || {}, id = it.id || a.itemId;
-      if ((tipo !== "completed" && tipo !== "reopened") || !id) continue;
-      if (it.type && it.type !== "tasks" && it.type !== "task") continue;
-      (m[String(id)] || (m[String(id)] = [])).push({ tipo, ms });
-      n++;
-    }
-    if (!as.length || !(j.meta && j.meta.page && j.meta.page.hasMore) || process.env.TW_MOCK) break;
+  // O Teamwork recusa páginas muito adiante ("maximum offset", perto de 5 mil registros), então a leitura
+  // é feita em janelas de 5 dias. Se uma janela falhar, o resto continua valendo.
+  const m = {}, vistos = new Set(), de = Date.parse(desde + "T00:00:00Z") || 0;
+  let n = 0, falhas = 0;
+  const dia = (ms) => new Date(ms).toISOString().slice(0, 10), fimMs = Date.now() + 864e5;
+  for (let a0 = de; a0 <= fimMs; a0 += 5 * 864e5) {
+    const ini = dia(a0), ate = dia(a0 + 4 * 864e5);
+    try {
+      for (let page = 1; page <= 8; page++) {
+        const j = await pagina(`/projects/api/v3/projects/${PROJETO}/latestactivity.json`, { startDate: ini + "T00:00:00Z", endDate: ate + "T23:59:59Z", logItemTypes: "task", orderBy: "date", orderMode: "desc", pageSize: 500, page });
+        const as = j.activities || [];
+        for (const a of as) {
+          const ms = Date.parse(a.dateTime || a.datetime || a.date || "") || 0;
+          const tipo = a.activityType || a.activitytype, it = a.item || {}, id = it.id || a.itemId;
+          const ch = a.id != null ? a.id : `${tipo}|${ms}|${id}`;
+          if (!ms || ms < de || vistos.has(ch)) continue;
+          vistos.add(ch);
+          if ((tipo !== "completed" && tipo !== "reopened") || !id) continue;
+          if (it.type && it.type !== "tasks" && it.type !== "task") continue;
+          (m[String(id)] || (m[String(id)] = [])).push({ tipo, ms });
+          n++;
+        }
+        if (!as.length || !(j.meta && j.meta.page && j.meta.page.hasMore) || process.env.TW_MOCK) break;
+      }
+    } catch (e) { falhas++; console.log(`AVISO: atividades de ${ini} a ${ate} não lidas (${e.message}).`); }
+    if (process.env.TW_MOCK) break;
   }
+  if (falhas && !n) throw new Error("nenhuma janela de atividades pôde ser lida");
   for (const l of Object.values(m)) l.sort((a, b) => a.ms - b.ms);
-  console.log(`atividades de conclusão e reabertura: ${n} em ${Object.keys(m).length} tasks`);
+  console.log(`atividades de conclusão e reabertura: ${n} em ${Object.keys(m).length} tasks (${vistos.size} atividades lidas)`);
   return m;
 }
 
