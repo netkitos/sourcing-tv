@@ -31,3 +31,7 @@ produto, coluna, prazo e o primeiro nome do responsável. Nada de comentários, 
 ## Recado da gestão
 
 `site/recado.json` (`rec`, `por`) aparece no rodapé da TV. É uma cópia do recado do artefato; texto vazio esconde o rodapé.
+
+## Visão do CS
+
+`site/cs-tv/index.html` é a página das reuniões do CS: usa a mesma agenda do dia (`site/reunioes.json`), mostra só as reuniões que têm CS e agrupa por pessoa do CS. Endereço: `https://netkitos.github.io/sourcing-tv/cs-tv/`.
