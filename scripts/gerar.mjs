@@ -63,16 +63,18 @@ function idsDe(t) {
 }
 const data = (s) => (/^\d{4}-\d\d-\d\d/.test(s || "") ? s.slice(0, 10) : "");
 
-// Evidência de entrega (mesma regra do artefato): comentários do projeto, desde o mês anterior,
-// com link de simulação ("app/tasks/") e de PL ("sharepoint"). Devolve { idDaTask: { sim, pl } } em ms.
+// Evidências de entrega nos comentários do projeto, desde o mês anterior. Cinco buscas:
+// link de simulação ("app/tasks/"), link de PL ou arquivo ("sharepoint"), "catalogo", e preço ("usd", "preço").
+// Devolve m = { idDaTask: { sim, pl, cat, pr } } (ms do mais recente de cada tipo) e
+// lista = { idDaTask: [{ ms, autor }] } com todos, para achar o que foi entregue depois de cada reabertura.
 async function evidencias(desde) {
-  const m = {}, de = Date.parse(desde + "T00:00:00Z") || 0;
-  for (const [termo, k] of [["app/tasks/", "sim"], ["sharepoint", "pl"]]) {
+  const m = {}, lista = {}, de = Date.parse(desde + "T00:00:00Z") || 0;
+  for (const [termo, k] of [["app/tasks/", "sim"], ["sharepoint", "pl"], ["catalogo", "cat"], ["usd", "pr"], ["preço", "pr"]]) {
     let n = 0;
-    for (let page = 1; page <= 6; page++) {
+    for (let page = 1; page <= 8; page++) {
       const j = await pagina("/projects/api/v3/comments.json", { searchTerm: termo, updatedAfter: desde + "T00:00:00Z", pageSize: 500, page });
       const cs = j.comments || [];
-      if (page === 1 && cs[0]) console.log(`comentários "${termo}": campos ${Object.keys(cs[0]).join(", ")}`);
+      if (page === 1 && cs[0] && k === "sim") console.log(`comentários: campos ${Object.keys(cs[0]).join(", ")}`);
       for (const c of cs) {
         const tipo = (c.object && c.object.type) || c.objectType, id = (c.object && c.object.id) || c.objectId;
         const proj = (c.project && c.project.id) || c.projectId;
@@ -80,15 +82,19 @@ async function evidencias(desde) {
         if (proj != null && Number(proj) !== PROJETO) continue;
         const ms = Date.parse(c.postedDateTime || c.postedAt || c.createdAt || c.dateCreated || "") || 0;
         if (!id || ms < de) continue;
+        const pb = c.postedBy != null ? c.postedBy : c.postedByUserId != null ? c.postedByUserId : c.userId;
+        const autor = pb && typeof pb === "object" ? String(pb.id || "") : pb != null ? String(pb) : "";
         const o = m[String(id)] || (m[String(id)] = {});
         if (!o[k] || ms > o[k]) o[k] = ms;
+        (lista[String(id)] || (lista[String(id)] = [])).push({ ms, autor, k });
         n++;
       }
       if (!(j.meta && j.meta.page && j.meta.page.hasMore) || process.env.TW_MOCK) break;
     }
     console.log(`comentários "${termo}" em tasks do projeto: ${n}`);
   }
-  return m;
+  for (const l of Object.values(lista)) l.sort((a, b) => a.ms - b.ms);
+  return { m, lista };
 }
 
 // Histórico de conclusões e reaberturas das tasks do projeto (atividades), desde o mês anterior.
@@ -146,11 +152,11 @@ async function main() {
     return { cli: n.cli, prod: n.prod, col, ids: idsDe(t), prazo: data(t.dueDate), rb: t.status === "reopened" ? 1 : 0 };
   }).filter((t) => t.col && t.col !== "Done");
 
-  // Histórico de conclusões e reaberturas, e evidências (comentários com PL e simulação).
-  let hist = {}, rbOk = true, ev = {}, evOk = true;
+  // Histórico de conclusões e reaberturas, e evidências (comentários com PL, simulação, catálogo ou preço).
+  let hist = {}, rbOk = true, ev = {}, lista = {}, evOk = true;
   try { hist = await historico(desde); }
-  catch (e) { rbOk = false; console.log(`AVISO: não li as atividades (${e.message}); sem contagem de reabertas.`); }
-  try { ev = await evidencias(desde); }
+  catch (e) { rbOk = false; console.log(`AVISO: não li as atividades (${e.message}); sem reabertas nem entregas review.`); }
+  try { ({ m: ev, lista } = await evidencias(desde)); }
   catch (e) { evOk = false; console.log(`AVISO: não li os comentários (${e.message}); entregas contam só as tasks concluídas.`); }
 
   const reab = [], porId = new Map([...ab.tasks, ...fe.tasks].map((t) => [String(t.id), t]));
@@ -159,50 +165,45 @@ async function main() {
     if (t) for (const dia of dias) reab.push({ ids: idsDe(t), dia });
   }
 
-  // Task que foi reaberta: fechar de novo SEM simulação nova não é entrega nova (ex.: o comercial reabre só
-  // para pedir uma foto da PL). Nesse caso a entrega continua na data da conclusão anterior à reabertura.
-  // Com simulação nova depois da reabertura, vale a regra normal (é retrabalho entregue).
-  // Devolve null (regra normal) ou { ms } da conclusão anterior (ms 0 = anterior ao período lido).
-  const anterior = (id) => {
-    const l = hist[String(id)] || [], rs = l.filter((a) => a.tipo === "reopened");
-    if (!rs.length || !evOk) return null;
-    const ultR = rs[rs.length - 1].ms, o = ev[String(id)];
-    if (o && o.sim > ultR) return null;
-    const cs = l.filter((a) => a.tipo === "completed" && a.ms < ultR);
-    return { ms: cs.length ? cs[cs.length - 1].ms : 0 };
-  };
-
+  // Regra do Kitas (16/12): dois tipos de entrega.
+  // NOVA = primeira entrega da task: concluída no Teamwork, ou aberta com PL + simulação, ou aberta só com
+  //   catálogo quando já está na coluna Cliente em diante (task que pedia só catálogo).
+  // REVIEW (r: 1) = a task foi reaberta e, depois da reabertura, o responsável respondeu com algo novo:
+  //   simulação, PL/arquivo, catálogo ou preço. Uma por reabertura. Reabrir e fechar sem nada novo não conta.
   const ent = [], fechadas = new Set(fe.tasks.map((t) => String(t.id)));
-  let voltaram = 0, fora = 0, entAbertas = 0;
-  for (const t of fe.tasks) {
-    if (!t.completedAt) continue;
-    const a = anterior(t.id);
-    if (a && !a.ms) { fora++; continue; }
-    if (a) voltaram++;
-    ent.push({ ids: idsDe(t), dia: diaSP(new Date(a ? a.ms : t.completedAt)) });
+  const DEPOIS = new Set(["Cliente", "Amostra", "Purchase/Projeto Fechado", "Done"]);
+  const colDe = (t) => { const st = (t.workflowStages || []).find((w) => w.workflowId === WORKFLOW) || (t.workflowStages || [])[0]; return (st && STG[st.stageId]) || ""; };
+  let nNova = 0, nRev = 0, nCat = 0, fora = 0;
+  for (const t of [...fe.tasks, ...ab.tasks.filter((x) => !fechadas.has(String(x.id)))]) {
+    const id = String(t.id), ids = idsDe(t), fechada = fechadas.has(id), l = hist[id] || [], o = ev[id];
+    const rs = l.filter((a) => a.tipo === "reopened");
+    if (!rs.length) {
+      // nunca reaberta no período
+      if (fechada) { if (t.completedAt) { ent.push({ ids, dia: diaSP(new Date(t.completedAt)) }); nNova++; } }
+      else if (o && o.pl && o.sim) { ent.push({ ids, dia: diaSP(new Date(o.sim)) }); nNova++; }
+      else if (o && o.cat && !o.sim && DEPOIS.has(colDe(t))) { ent.push({ ids, dia: diaSP(new Date(o.cat)) }); nNova++; nCat++; }
+      continue;
+    }
+    // reaberta: a entrega nova é a primeira conclusão (se foi dentro do período lido)
+    const c1 = l.find((a) => a.tipo === "completed" && a.ms < rs[0].ms);
+    if (c1) { ent.push({ ids, dia: diaSP(new Date(c1.ms)) }); nNova++; } else fora++;
+    const cands = (lista[id] || []).filter((c) => !c.autor || ids.includes(c.autor));
+    rs.forEach((r, i) => {
+      const fim = rs[i + 1] ? rs[i + 1].ms : Infinity, e = cands.find((c) => c.ms > r.ms && c.ms < fim);
+      if (e) { ent.push({ ids, dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; }
+    });
   }
-  // Task ainda aberta: entrega se tem PL e simulação nos comentários (data da simulação) ou, se foi
-  // reaberta sem simulação nova, na data em que tinha sido concluída.
-  for (const t of ab.tasks) {
-    if (fechadas.has(String(t.id))) continue;
-    const a = anterior(t.id), o = ev[String(t.id)];
-    if (a && a.ms) { ent.push({ ids: idsDe(t), dia: diaSP(new Date(a.ms)) }); voltaram++; entAbertas++; }
-    else if (o && o.pl && o.sim) { ent.push({ ids: idsDe(t), dia: diaSP(new Date(o.sim)) }); entAbertas++; }
-  }
-
 
   // Aviso cedo: se a API mudou de formato, falha em vez de publicar uma TV zerada.
   if (ab.tasks.length && !tasks.length) throw new Error(`Li ${ab.tasks.length} tasks mas nenhuma tem coluna do workflow ${WORKFLOW}. Campos da primeira: ${Object.keys(ab.tasks[0]).join(", ")}`);
   if (tasks.length && !tasks.some((t) => t.ids.length)) throw new Error(`Nenhuma task veio com responsável. Campos da primeira: ${Object.keys(ab.tasks[0]).join(", ")}`);
 
   await writeFile(new URL("../site/dados.json", import.meta.url), JSON.stringify({ em: Date.now(), v: process.env.GITHUB_SHA || "", desde, evOk, rbOk, tasks, ent, reab }));
-  console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}), entregas desde ${desde}: ${ent.length - entAbertas}, abertas que contam como entrega: ${entAbertas}`);
+  console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}); entregas desde ${desde}: ${nNova} novas (${nCat} só com catálogo) e ${nRev} review; reabertas com a 1ª entrega antes do período: ${fora}`);
   // Totais como a TV mostra (hoje, semana desde segunda, mês), para conferir no log.
   const h = diaSP(hoje), dS = new Date(h + "T12:00:00Z"); dS.setUTCDate(dS.getUTCDate() - ((dS.getUTCDay() + 6) % 7));
   const seg = dS.toISOString().slice(0, 10), m1 = h.slice(0, 8) + "01";
   const tot = (l) => [l.filter((x) => x.dia === h).length, l.filter((x) => x.dia >= seg && x.dia <= h).length, l.filter((x) => x.dia >= m1 && x.dia <= h).length].join(" / ");
-  const antiga = fe.tasks.filter((t) => t.completedAt).map((t) => ({ dia: diaSP(new Date(t.completedAt)) }));
-  console.log(`entregas hoje / semana / mês: ${tot(ent)} (só pela data de conclusão, sem olhar reaberturas, as concluídas dariam ${tot(antiga)}); reabertas: ${tot(reab)}`);
-  console.log(`reaberturas no período: ${reab.length}; entregas mantidas na data anterior à reabertura (sem simulação nova): ${voltaram}; fora do período por esse motivo: ${fora}`);
+  console.log(`hoje / semana / mês: novas ${tot(ent.filter((x) => !x.r))}; review ${tot(ent.filter((x) => x.r))}; reabertas ${tot(reab)}`);
 }
 main().catch((e) => { console.error(String(e && e.message || e)); process.exit(1); });
