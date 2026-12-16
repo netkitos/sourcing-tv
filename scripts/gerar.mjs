@@ -191,6 +191,12 @@ async function main() {
 
   await writeFile(new URL("../site/dados.json", import.meta.url), JSON.stringify({ em: Date.now(), v: process.env.GITHUB_SHA || "", desde, evOk, rbOk, tasks, ent, reab }));
   console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}), entregas desde ${desde}: ${ent.length - entAbertas}, abertas com PL e simulação: ${entAbertas}`);
+  // Totais como a TV mostra (hoje, semana desde segunda, mês), para conferir no log.
+  const h = diaSP(hoje), dS = new Date(h + "T12:00:00Z"); dS.setUTCDate(dS.getUTCDate() - ((dS.getUTCDay() + 6) % 7));
+  const seg = dS.toISOString().slice(0, 10), m1 = h.slice(0, 8) + "01";
+  const tot = (l) => [l.filter((x) => x.dia === h).length, l.filter((x) => x.dia >= seg && x.dia <= h).length, l.filter((x) => x.dia >= m1 && x.dia <= h).length].join(" / ");
+  const antiga = fe.tasks.filter((t) => t.completedAt).map((t) => ({ dia: diaSP(new Date(t.completedAt)) }));
+  console.log(`entregas hoje / semana / mês: ${tot(ent)} (só pela data de conclusão, sem olhar reaberturas, as concluídas dariam ${tot(antiga)}); reabertas: ${tot(reab)}`);
   console.log(`reaberturas no período: ${reab.length}; entregas com data corrigida para a primeira conclusão: ${corrigidas}; reabertas ainda abertas: ${jaConta.size}`);
 }
 main().catch((e) => { console.error(String(e && e.message || e)); process.exit(1); });
