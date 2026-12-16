@@ -15,6 +15,7 @@ async function pagina(caminho, params) {
     const m = JSON.parse(await readFile(process.env.TW_MOCK, "utf8"));
     if (caminho.includes("latestactivity")) return { activities: m.atividades || [] };
     if (caminho.includes("comments")) return { comments: (m.comentarios || []).filter((c) => String(c.body || "").includes(params.searchTerm)) };
+    if (caminho.includes("people")) return { people: m.pessoas || [] };
     return params.completedOnly ? m.concluidas : m.abertas;
   }
   const u = new URL(BASE + caminho);
@@ -198,7 +199,22 @@ async function main() {
   if (ab.tasks.length && !tasks.length) throw new Error(`Li ${ab.tasks.length} tasks mas nenhuma tem coluna do workflow ${WORKFLOW}. Campos da primeira: ${Object.keys(ab.tasks[0]).join(", ")}`);
   if (tasks.length && !tasks.some((t) => t.ids.length)) throw new Error(`Nenhuma task veio com responsável. Campos da primeira: ${Object.keys(ab.tasks[0]).join(", ")}`);
 
-  await writeFile(new URL("../site/dados.json", import.meta.url), JSON.stringify({ em: Date.now(), v: process.env.GITHUB_SHA || "", desde, evOk, rbOk, tasks, ent, reab }));
+  // Primeiro nome de quem tem task aberta e não está nos times da TV (ex.: outro setor), para a lista de atrasadas.
+  // Tolerante: se a leitura falhar, a TV mostra "Outros" como antes.
+  const nomes = {};
+  try {
+    const quer = new Set(tasks.flatMap((t) => t.ids));
+    for (let page = 1; page <= 10; page++) {
+      const j = await pagina(`/projects/api/v3/projects/${PROJETO}/people.json`, { pageSize: 500, page });
+      for (const q of j.people || []) if (quer.has(String(q.id)) && q.firstName) nomes[String(q.id)] = String(q.firstName).trim().split(/\s+/)[0];
+      if (!(j.meta && j.meta.page && j.meta.page.hasMore) || process.env.TW_MOCK) break;
+    }
+    console.log(`Nomes lidos: ${Object.keys(nomes).length}.`);
+  } catch (e) {
+    console.log(`::warning::Não li os nomes das pessoas (${e.message}); quem não é dos times aparece como "Outros".`);
+  }
+
+  await writeFile(new URL("../site/dados.json", import.meta.url), JSON.stringify({ em: Date.now(), v: process.env.GITHUB_SHA || "", desde, evOk, rbOk, tasks, ent, reab, nomes }));
   console.log(`abertas no board: ${tasks.length} (sem coluna: ${semColuna}); entregas desde ${desde}: ${nNova} novas (${nCat} só com catálogo) e ${nRev} review; reabertas com a 1ª entrega antes do período: ${fora}`);
   // Totais como a TV mostra (hoje, semana desde segunda, mês), para conferir no log.
   const h = diaSP(hoje), dS = new Date(h + "T12:00:00Z"); dS.setUTCDate(dS.getUTCDate() - ((dS.getUTCDay() + 6) % 7));
