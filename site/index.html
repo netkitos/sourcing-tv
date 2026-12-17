@@ -136,6 +136,10 @@ function festa(q){sino();const el=document.getElementById("natal");if(!el)return
  el.insertAdjacentHTML("beforeend",`<div class="festa">🔔 ${q===1?"Entrega feita!":q+" entregas feitas!"} 🎁</div>`);setTimeout(()=>el.querySelectorAll(".festa").forEach(x=>x.remove()),6200)}
 function somEnt(n){somBt();if(typeof n!=="number")return n;const d=new Date().toDateString(),ad=somLS("tvsomd"),a=somLS("tvsomn");
  if(ad!==d||a==null){somLS("tvsomd",d);somLS("tvsomn",n)}else if(n>+a){somLS("tvsomn",n);festa(n-+a)}return n}
+/* fila da vez: todo mundo passa uma vez antes de alguém repetir (guardada no navegador) */
+function vez(ch,todos,n){let q=[];try{q=JSON.parse(somLS(ch)||"[]")}catch(e){}q=q.filter(i=>todos.includes(i));const out=[];
+ while(out.length<Math.min(n||1,todos.length)){if(!q.length){q=todos.filter(i=>!out.includes(i));for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}}out.push(q.shift())}
+ if(n)somLS(ch,JSON.stringify(q));return out}
 let NOELv=0;
 /* vinheta: 2,2 s de aviso antes de cada visita */
 function noel(){const el=document.getElementById("natal");if(!el||!document.body.classList.contains("natal")||!D)return;
@@ -145,7 +149,7 @@ function noel(){const el=document.getElementById("natal");if(!el||!document.body
  NOELv=setTimeout(()=>{el.querySelectorAll(".vinh").forEach(x=>x.remove());noel2()},2200)}
 function noel2(){const el=document.getElementById("natal");if(!el||!document.body.classList.contains("natal")||!D)return;
  const ids=Object.values(TIMES).flat(),ap=APEL.slice().sort(()=>Math.random()-.5),cena=CENAS[NOELn++%CENAS.length],k=cena[0];NOELt.forEach(clearTimeout);NOELt=[];if(Object.keys(ZOA).length){ZOA={};pinta()}el.querySelectorAll(".treno,.lista,.pr,.duende,.grinch").forEach(x=>x.remove());
- const vis=ids.filter(i=>!CHINA.includes(i)).sort(()=>Math.random()-.5),dn=DUENDES[Math.floor(Math.random()*DUENDES.length)],T0=ms=>f=>NOELt.push(setTimeout(()=>{f();pinta()},ms));
+ const vis=vez("tvvit",ids.filter(i=>!CHINA.includes(i)),k==="grinch"?3:k==="troca"?1:0),dn=vez("tvdn",DUENDES,k==="troca"?1:0)[0],T0=ms=>f=>NOELt.push(setTimeout(()=>{f();pinta()},ms));
  let x=k==="troca"?`<div class="duende"><span class="fala">Sou o ${dn}. Esse nome agora é meu!</span><i>🧝</i></div>`:k==="grinch"?`<div class="grinch"><span class="fala">Sou o Grinch… vim roubar o Natal. E uns nomes também!</span><i class="g">👹</i><i class="sc">🎁</i><small>Grinch</small></div>`:`<div class="treno${NOELn%2?"":" baixo"}"><span class="fala">${cena[1]}</span>🦌🦌🦌<span class="sl">🛷<b>🎅</b><small>Alan</small></span><span class="df">🧝</span><span class="df">🧝‍♀️</span><span class="df">🎁</span></div>`;
  if(k==="pres")for(let i=0;i<16;i++)x+=`<span class="pr" style="--x:${(4+i*6.1).toFixed(1)}vw;--d:${(1.2+(i*7%10)/4).toFixed(2)}s;--t:${5+(i*3%5)}s">${i%5===3?"🪨":"🎁"}</span>`;
  if(k==="lista"){const h=hojeS(),m1=h.slice(0,8)+"01",c={};((D&&D.ent)||[]).forEach(t=>{if(t.dia>=m1&&t.dia<=h&&!t.a)(t.ids||[]).forEach(i=>{if(ids.includes(i))c[i]=(c[i]||0)+1})});
