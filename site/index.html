@@ -75,7 +75,7 @@ body.natal .tv{padding-top:1.9em}.gorro{font-style:normal;margin-left:.25em}
 #natal .vinh p{margin:0;text-align:center;color:#fff;font:800 6vh/1.15 Montserrat,system-ui,sans-serif;text-shadow:0 .1em .6em rgba(0,0,0,.6);animation:vinhp 2.2s cubic-bezier(.2,1.4,.4,1) both}#natal .vinh i{display:block;font-style:normal;font-size:15vh;line-height:1.1;animation:quica .3s ease-in-out infinite alternate}#natal .vinh b{display:block;padding:0 4vw}#natal .vinh span{display:block;margin-top:1.5vh;font-size:3.4vh;color:#ffd166;letter-spacing:.6em}
 @keyframes vinh{0%{opacity:0}14%{opacity:1}82%{opacity:1}100%{opacity:0}}@keyframes vinhp{0%{transform:scale(.3) rotate(-6deg);opacity:0}22%{transform:scale(1) rotate(0);opacity:1}85%{transform:scale(1.04);opacity:1}100%{transform:scale(1.5);opacity:0}}
 #natal .somb{position:absolute;right:.8vw;bottom:.8vh;pointer-events:auto;cursor:pointer;font:700 max(11px,1.4vh)/1 Montserrat,system-ui,sans-serif;background:rgba(10,14,30,.78);color:#9fb0d0;border:1px solid rgba(255,255,255,.2);border-radius:99em;padding:.55em 1em;opacity:.8}#natal .somb.on{color:#ffd166;border-color:rgba(255,209,102,.5)}#natal .somb:focus-visible{outline:2px solid #ffd166;outline-offset:2px}
-#natal .festa{position:absolute;left:50%;top:13vh;width:max-content;max-width:92vw;text-align:center;font:800 4.4vh/1.15 Montserrat,system-ui,sans-serif;background:linear-gradient(#e03347,#a4161a);color:#fff;padding:.55em 1.4em;border-radius:99em;border:.12em solid #ffd166;box-shadow:0 .3em 1.4em rgba(0,0,0,.55);animation:festa 8.2s cubic-bezier(.2,1.3,.4,1) both}
+#natal .festa{position:absolute;left:50%;top:13vh;width:max-content;max-width:92vw;text-align:center;font:800 4.4vh/1.15 Montserrat,system-ui,sans-serif;background:linear-gradient(#e03347,#a4161a);color:#fff;padding:.55em 1.4em;border-radius:99em;border:.12em solid #ffd166;box-shadow:0 .3em 1.4em rgba(0,0,0,.55);animation:festa 6.2s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes festa{0%{transform:translate(-50%,-320%);opacity:0}9%{transform:translate(-50%,0) rotate(-2deg);opacity:1}14%{transform:translate(-50%,0) rotate(2deg)}19%{transform:translate(-50%,0) rotate(0)}90%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-80%);opacity:0}}
 #natal .duende{position:absolute;left:2.5vw;bottom:2vh;font-size:12vh;line-height:1;animation:surge 11s ease-in-out both}#natal .duende i,#natal .grinch i{font-style:normal;display:inline-block;animation:quica .45s ease-in-out infinite alternate}
 @keyframes surge{0%{transform:translateY(140%)}7%,90%{transform:translateY(0)}100%{transform:translateY(140%)}}
@@ -132,13 +132,17 @@ function somBt(){const el=document.getElementById("natal");if(!el)return;let b=e
  const on=somOn();b.textContent=on?"🔔 Som ligado":"🔕 Ativar som";b.classList.toggle("on",on)}
 function sino(){if(!somOn())return;const c=SOMc;let t=c.currentTime+.05;
  [[659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1],[587,1],[659,3]].forEach(([f,d])=>{[1,2.76,5.4].forEach((h,j)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f*h;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime([.2,.07,.025][j],t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+[1,.5,.25][j]);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1.1)});t+=d*.19})}
-function festa(q,quem){sino();const el=document.getElementById("natal");if(!el)return;el.querySelectorAll(".festa").forEach(x=>x.remove());
- const nm=quem&&quem.length?": "+(quem.length>1?quem.slice(0,-1).join(", ")+" e "+quem[quem.length-1]:quem[0]):"";
- el.insertAdjacentHTML("beforeend",`<div class="festa">🔔 ${q===1?"Entrega feita":q+" entregas feitas"}${esc(nm)}! 🎁</div>`);setTimeout(()=>el.querySelectorAll(".festa").forEach(x=>x.remove()),8200)}
+let FESTAf=[],FESTAt=0;
+/* uma faixa por pessoa, uma de cada vez: só quem acabou de entregar */
+function festa(txt){FESTAf.push(txt);if(!FESTAt)festaProx()}
+function festaProx(){const el=document.getElementById("natal");if(el)el.querySelectorAll(".festa").forEach(x=>x.remove());const t=FESTAf.shift();if(!t||!el){FESTAt=0;FESTAf=[];return}
+ sino();el.insertAdjacentHTML("beforeend",`<div class="festa">🔔 ${esc(t)} 🎁</div>`);FESTAt=setTimeout(festaProx,6400)}
 /* l = entregas de hoje; compara a contagem por pessoa com a última vista para dizer quem entregou */
 function somEnt(n,l){somBt();if(typeof n!=="number")return n;const d=new Date().toDateString(),ad=somLS("tvsomd"),a=somLS("tvsomn"),c={};(l||[]).forEach(t=>(t.ids||[]).forEach(i=>{c[i]=(c[i]||0)+1}));
- let v={};try{v=JSON.parse(somLS("tvsomq")||"{}")}catch(e){}
- if(ad!==d||a==null){somLS("tvsomd",d);somLS("tvsomn",n)}else if(n>+a){somLS("tvsomn",n);festa(n-+a,Object.keys(c).filter(i=>c[i]>(v[i]||0)).map(nomeP).filter(x=>x&&x!=="Outros").slice(0,4))}
+ let v=null;try{v=JSON.parse(somLS("tvsomq")||"null")}catch(e){}
+ if(ad!==d||a==null){somLS("tvsomd",d);somLS("tvsomn",n)}else if(n>+a){somLS("tvsomn",n);
+  const q=v?Object.keys(c).filter(i=>c[i]>(v[i]||0)).map(i=>[nomeP(i),c[i]-(v[i]||0)]).filter(x=>x[0]&&x[0]!=="Outros"):[];
+  if(q.length)q.slice(0,5).forEach(([nm,k])=>festa(k>1?`${k} entregas feitas: ${nm}!`:`Entrega feita: ${nm}!`));else festa(n-+a===1?"Entrega feita!":(n-+a)+" entregas feitas!")}
  somLS("tvsomq",JSON.stringify(c));return n}
 /* fila da vez: todo mundo passa uma vez antes de alguém repetir (guardada no navegador) */
 function vez(ch,todos,n){let q=[];try{q=JSON.parse(somLS(ch)||"[]")}catch(e){}q=q.filter(i=>todos.includes(i));const out=[];
