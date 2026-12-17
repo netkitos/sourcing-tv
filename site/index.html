@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Sourcing TV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#04060c;--glow:#0b2a6b;--pan:#0b1020;--pan2:#0f1529;--ink:#eef1f7;--mut:#9aa3b8;--dim:#6b7489;--line:#1e263b;--up:#22c38e}
 html,body{margin:0;height:100%}
@@ -52,6 +52,25 @@ body{background:radial-gradient(1200px 520px at 0 0,var(--glow),transparent 70%)
 body.natal .tv{padding-top:1.9em}.gorro{font-style:normal;margin-left:.25em}
 @media(prefers-reduced-motion:reduce){#natal .luz i{animation:none}}
 @media(max-width:820px){.tvks.fa{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Visita do Papai Noel (Kitas, 17/12): de tempos em tempos o trenó cruza a TV e os duendes "picham" os nomes com apelidos de Natal por alguns segundos */
+#natal .treno{position:absolute;top:0;left:0;white-space:nowrap;font-size:8vh;line-height:1;animation:voa 9s linear forwards;will-change:transform;filter:drop-shadow(0 0 1.6vh rgba(255,214,102,.55))}
+#natal .treno .sl{position:relative;display:inline-block;margin-left:-.12em}#natal .treno .sl b{position:absolute;left:.12em;bottom:.42em;font-size:.72em;font-weight:400}
+#natal .treno .df{display:inline-block;font-size:.62em;animation:quica .45s ease-in-out infinite alternate}#natal .treno .df+.df{animation-delay:.2s}
+#natal .treno .fala{position:absolute;left:1.6em;top:-1.5em;font:800 .3em/1.2 Montserrat,system-ui,sans-serif;background:#fff;color:#1d1405;padding:.45em .9em;border-radius:1em 1em 1em .2em;box-shadow:0 .2em 1em rgba(0,0,0,.45)}
+@keyframes voa{0%{transform:translate3d(104vw,10vh,0) rotate(-5deg)}30%{transform:translate3d(62vw,30vh,0) rotate(4deg)}55%{transform:translate3d(34vw,16vh,0) rotate(-4deg)}78%{transform:translate3d(8vw,34vh,0) rotate(5deg)}100%{transform:translate3d(-75vw,6vh,0) rotate(-8deg)}}
+@keyframes quica{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-.28em) rotate(10deg)}}
+.zoa{background:none;color:#ffe08a;display:inline-block;font-family:"Permanent Marker","Comic Sans MS","Marker Felt",cursive;font-weight:400;letter-spacing:.01em;transform-origin:left center;animation:zoa .55s ease-in-out infinite alternate;text-shadow:.06em .06em 0 #e5484d}
+.zoa u{text-decoration:none;color:#7dffb5;text-shadow:.06em .06em 0 #0b6b3f}.zoa i{font-style:normal;display:inline-block;margin-right:.25em;animation:quica .4s ease-in-out infinite alternate;font-family:initial;text-shadow:none}
+@keyframes zoa{from{transform:rotate(-2.5deg) scale(1)}to{transform:rotate(2deg) scale(1.05)}}
+#natal .treno.baixo{animation-name:voa2}@keyframes voa2{0%{transform:translate3d(-60vw,70vh,0) scaleX(-1) rotate(4deg)}35%{transform:translate3d(20vw,46vh,0) scaleX(-1) rotate(-5deg)}70%{transform:translate3d(60vw,62vh,0) scaleX(-1) rotate(4deg)}100%{transform:translate3d(108vw,40vh,0) scaleX(-1) rotate(-6deg)}}
+#natal .treno.baixo .fala{transform:scaleX(-1);left:auto;right:1.6em;border-radius:1em 1em .2em 1em}
+#natal .treno .sl small{position:absolute;left:50%;top:100%;transform:translateX(-50%);font:800 .2em/1 Montserrat,system-ui,sans-serif;background:#e5484d;color:#fff;padding:.25em .7em;border-radius:99em;white-space:nowrap}#natal .treno.baixo .sl small{transform:translateX(-50%) scaleX(-1)}
+.zoa s{text-decoration:none;display:inline-block;transform:rotate(180deg)}.zoa.cv{color:#c3c9da;text-shadow:.06em .06em 0 #3a4055}.zoa.cv u{color:#9aa3b8;text-shadow:none}
+#natal .pr{position:absolute;top:-8vh;left:var(--x);font-size:4.2vh;animation:cai var(--t) cubic-bezier(.4,0,.9,.6) var(--d) forwards}@keyframes cai{to{transform:translate3d(0,115vh,0) rotate(300deg)}}
+#natal .lista{position:absolute;left:50%;top:50%;width:min(34em,80vw);font-size:2.6vh;background:#fff8e6;color:#2a1a05;border-radius:1em;padding:1.2em 1.6em;text-align:center;box-shadow:0 1em 4em rgba(0,0,0,.6),0 0 0 .3em #e5484d;animation:lista 11s ease-in-out 1.6s both;font-family:Montserrat,system-ui,sans-serif}
+#natal .lista b{display:block;font:400 1.7em/1.2 "Permanent Marker",cursive;color:#b3261e}#natal .lista span{display:block;font-weight:700;color:#7a5a20;margin:.2em 0 .6em}#natal .lista p{margin:.25em 0;font-size:1.35em;font-weight:800}#natal .lista p u{text-decoration:none;color:#0b7a4b;font-weight:700;font-size:.8em;margin-left:.4em}#natal .lista em{display:block;margin-top:.7em;font-style:normal;font-weight:600;color:#7a5a20}
+@keyframes lista{0%{transform:translate(-50%,-50%) scale(0) rotate(-12deg);opacity:0}8%{transform:translate(-50%,-50%) scale(1.06) rotate(2deg);opacity:1}12%,90%{transform:translate(-50%,-50%) scale(1) rotate(-1.5deg);opacity:1}100%{transform:translate(-50%,-50%) scale(.3) rotate(10deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -73,6 +92,26 @@ const CHINA=["274267","275510","258350"];let CH=false;function gira(){CH=!CH;pin
 const spP=ms=>{const o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",weekday:"short",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date(ms)).forEach(x=>o[x.type]=x.value);return o};
 const naJanela=ms=>{const o=spP(ms),h=+o.hour;return o.weekday!=="Sat"&&o.weekday!=="Sun"&&h>=7&&h<21};
 /* Fim de ano: datas dos indicadores e clima de Natal (01/12 a 06/01). A camada #natal fica fora do #app para a neve não reiniciar a cada redesenho. */
+/* Visita do Papai Noel (o Alan): a cada 2,5 min (a primeira 25 s depois de abrir) o trenó cruza a tela e acontece uma de quatro situações, em rodízio, por ~11 s:
+   apelidos de Natal pichados nos nomes · nomes de ponta-cabeça · presente para quem está em dia e carvão para quem tem atrasada · a Lista do Alan Noel com quem mais entregou no mês.
+   Só no clima de Natal (01/12 a 06/01). Os números da tabela nunca mudam. */
+const APEL=["Noel","Rena","Panetone","Rabanada","Pisca-Pisca","do Trenó","Duende","Chester","Uva-Passa","de Gorro","Guirlanda","Jingle Bell","Ho-Ho-Ho","Farofa","Presépio","Amigo Oculto","Boneco de Neve","Rodolfo","Salpicão","Peru de Natal","Bola de Natal","Estrela Guia"];let ZOA={},NOELn=0;
+const CENAS=[["ap","Ho ho ho! Aqui é o Alan Noel. Duendes, pichem os nomes!"],["pres","Alan Noel avisa: em dia ganha presente, atrasada ganha carvão!"],["vira","Ho ho ho! Quem virou os nomes? Duendes!!"],["lista","Alan Noel conferindo a lista dos bonzinhos…"]];
+const nomeZ=id=>{const z=ZOA[id],n=esc(nomeP(id));if(!z)return n;
+ if(z.k==="vira")return `<mark class="zoa"><i>🧝</i><s>${n}</s></mark>`;
+ if(z.k==="pres")return `<mark class="zoa${z.v?"":" cv"}"><i>${z.v?"🎁":"🪨"}</i>${n} <u>${z.v?"ganhou presente":"ganhou carvão"}</u></mark>`;
+ return `<mark class="zoa"><i>🧝</i>${n} <u>${esc(z.v)}</u></mark>`};
+function noel(){const el=document.getElementById("natal");if(!el||!document.body.classList.contains("natal")||!D)return;
+ const ids=Object.values(TIMES).flat(),ap=APEL.slice().sort(()=>Math.random()-.5),cena=CENAS[NOELn++%CENAS.length],k=cena[0];el.querySelectorAll(".treno,.lista,.pr").forEach(x=>x.remove());
+ let x=`<div class="treno${NOELn%2?"":" baixo"}"><span class="fala">${cena[1]}</span>🦌🦌🦌<span class="sl">🛷<b>🎅</b><small>Alan</small></span><span class="df">🧝</span><span class="df">🧝‍♀️</span><span class="df">🎁</span></div>`;
+ if(k==="pres")for(let i=0;i<16;i++)x+=`<span class="pr" style="--x:${(4+i*6.1).toFixed(1)}vw;--d:${(1.2+(i*7%10)/4).toFixed(2)}s;--t:${5+(i*3%5)}s">${i%5===3?"🪨":"🎁"}</span>`;
+ if(k==="lista"){const h=hojeS(),m1=h.slice(0,8)+"01",c={};((D&&D.ent)||[]).forEach(t=>{if(t.dia>=m1&&t.dia<=h&&!t.a)(t.ids||[]).forEach(i=>{if(ids.includes(i))c[i]=(c[i]||0)+1})});
+  const top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,3),md=["🥇","🥈","🥉"];
+  x+=`<div class="lista"><b>📜 Lista do Alan Noel</b><span>Os bonzinhos do mês</span>${top.length?top.map((i,j)=>`<p>${md[j]} ${esc(nomeP(i))} <u>${c[i]} ${c[i]===1?"entrega":"entregas"}</u></p>`).join(""):"<p>Ainda sem entregas neste mês</p>"}<em>Ho ho ho! O resto ainda dá tempo!</em></div>`}
+ el.insertAdjacentHTML("beforeend",x);
+ if(k!=="lista")setTimeout(()=>{ZOA={};const T=((D&&D.tasks)||[]);ids.forEach((id,i)=>{ZOA[id]=k==="pres"?{k,v:!T.some(t=>(t.ids||[]).includes(id)&&atrasada(t))}:{k,v:ap[i%ap.length]}});pinta()},2400);
+ setTimeout(()=>{ZOA={};pinta();el.querySelectorAll(".treno,.lista,.pr").forEach(x=>x.remove())},13500)}
+setInterval(noel,150000);setTimeout(noel,25000);
 function fimAno(h){const a=h.slice(0,4),m=h.slice(5,7),nat=m==="12"&&h<=a+"-12-25"?a+"-12-25":"",ano=m==="12"?a+"-12-31":"";return{nat,ano,clima:m==="12"||(m==="01"&&h.slice(8)<="06")}}
 (function(){const h=dS(new Date()),el=document.getElementById("natal");if(!el||!fimAno(h).clima)return;document.body.classList.add("natal");
  const C=["#ff4d4f","#ffd166","#2fd39a","#5aa9ff","#ff8a3d"];let x='<div class="luz">';for(let i=0;i<34;i++)x+=`<i style="--c:${C[i%5]};--d:${(i%5)*.45}s"></i>`;x+="</div>";
@@ -105,7 +144,7 @@ function pinta(){
  const k=(l,v,c,sub)=>`<div class="tvk ${c||""}"><small>${l}</small><b>${v}</b><span>${sub||""}</span></div>`;
  const ab=id=>T.filter(t=>t.ids.includes(id)).length; /* maior carga primeiro */
  const pes=id=>{const l=T.filter(t=>t.ids.includes(id)),a=l.filter(atrasada).length,s=l.filter(naSem).length;
-  return `<div class="tvp${a?" late":""}"><b>${esc(nomeP(id))}${(()=>{const n=E.filter(t=>!t.a&&t.ids.includes(id)&&t.dia===h).length;return n?`<em>+${n} hoje</em>`:""})()}${(()=>{const n=E.filter(t=>t.a&&t.ids.includes(id)&&t.dia===h).length;return n?`<em class="am">+${n} ${n===1?"amostra":"amostras"}</em>`:""})()}</b><span class="n">${l.length}</span><span class="a${a?"":" z"}">${a}</span><span class="s${s?"":" z"}">${s}</span>${(()=>{const e=E.filter(t=>t.ids.includes(id)&&t.dia>=m1&&t.dia<=h),n=e.filter(t=>!t.r&&!t.a).length,r=e.filter(t=>t.r).length;return `<span class="e${n?"":" z"}">${n}</span><span class="r${r?"":" z"}">${D.rbOk?r:"–"}</span>`})()}</div>`};
+  return `<div class="tvp${a?" late":""}"><b>${nomeZ(id)}${(()=>{const n=E.filter(t=>!t.a&&t.ids.includes(id)&&t.dia===h).length;return n?`<em>+${n} hoje</em>`:""})()}${(()=>{const n=E.filter(t=>t.a&&t.ids.includes(id)&&t.dia===h).length;return n?`<em class="am">+${n} ${n===1?"amostra":"amostras"}</em>`:""})()}</b><span class="n">${l.length}</span><span class="a${a?"":" z"}">${a}</span><span class="s${s?"":" z"}">${s}</span>${(()=>{const e=E.filter(t=>t.ids.includes(id)&&t.dia>=m1&&t.dia<=h),n=e.filter(t=>!t.r&&!t.a).length,r=e.filter(t=>t.r).length;return `<span class="e${n?"":" z"}">${n}</span><span class="r${r?"":" z"}">${D.rbOk?r:"–"}</span>`})()}</div>`};
  /* na TV o time da China não aparece (pedido do Kitas, 16/12): nem as pessoas, nem as tasks só delas */const time=n=>{const ids=TIMES[n].filter(i=>!CHINA.includes(i)),l=T.filter(t=>t.ids.some(i=>ids.includes(i))),vis=ids;const sa=!l.some(atrasada);return `<section class="tvb${sa?" semat":""}"><h2>${esc(n)}<em>${l.length} abertas, ${sa?"nenhuma atrasada":l.filter(atrasada).length+" atrasadas"}</em></h2><div class="tvp hd"><b></b><span>Abertas</span><span class="a">Atras.</span><span>Vencem na<br>semana</span><span>Entregas<br>novas (mês)</span><span>Entregas<br>review (mês)</span></div>${vis.slice().sort((x,y)=>ab(y)-ab(x)).map(pes).join("")}</section>`};
  const tr=temR(),RH=tr?reun():"",NL=tr&&!RMINI?2:7,pgs=Math.max(1,Math.ceil(late.length/NL)),pg=PG%pgs,lp=late.slice(pg*NL,pg*NL+NL);
  const velho=Date.now()-D.em>45*60000;
