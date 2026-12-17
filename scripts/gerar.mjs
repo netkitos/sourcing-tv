@@ -70,7 +70,7 @@ const data = (s) => (/^\d{4}-\d\d-\d\d/.test(s || "") ? s.slice(0, 10) : "");
 // lista = { idDaTask: [{ ms, autor }] } com todos, para achar o que foi entregue depois de cada reabertura.
 // Código de rastreio: sequência com 8 ou mais dígitos, com ou sem letras em volta (ex.: 3406617594, JYM800113254150).
 // Recado interno (Kitas, 17/12, caso CITROSUCO 27099713): comentário que marca só a gestão do sourcing (ex.: "@AlanC glifosato - link")
-// é repasse dentro do time, não entrega ao comercial; não vale como evidência.
+// é repasse dentro do time: sozinho não vale como evidência; a entrega review conta quando a task é fechada depois dele.
 const INTERNOS = ["@alanc", "@lucasm"];
 const soInterno = (txt) => { const ms = (String(txt || "").toLowerCase().match(/@[a-z0-9à-ú_.]+/g) || []); return ms.length > 0 && ms.every((x) => INTERNOS.includes(x)); };
 const COD_RASTREIO = /(^|[^0-9A-Za-z])[A-Za-z]{0,6}\d{8,}[A-Za-z]{0,4}(?![0-9A-Za-z])/;
@@ -96,7 +96,8 @@ async function evidencias(desde) {
         const autor = pb && typeof pb === "object" ? String(pb.id || "") : pb != null ? String(pb) : "";
         if (k === "parcial") { parciais.add(id + "|" + ms); n++; continue; }
         if (parciais.has(id + "|" + ms)) continue;
-        if (k !== "am" && soInterno(c.body)) { internos++; continue; }
+        // repasse interno: fica na lista marcado (int) e só vira entrega quando a task é fechada depois dele (Kitas, 17/12)
+        if (k !== "am" && soInterno(c.body)) { internos++; (lista[String(id)] || (lista[String(id)] = [])).push({ ms, autor, k, int: 1 }); continue; }
         if (k === "am") {
           // Amostra (Kitas, 16/12): só vale o comentário que traz o código de rastreio, não o que pede ou cobra o código.
           if (COD_RASTREIO.test(String(c.body || ""))) (amostras[String(id)] || (amostras[String(id)] = [])).push({ ms, autor });
@@ -111,7 +112,7 @@ async function evidencias(desde) {
     }
     console.log(`comentários "${termo}" em tasks do projeto: ${n}`);
   }
-  console.log(`comentários só para a gestão do sourcing, fora das evidências: ${internos}`);
+  console.log(`comentários só para a gestão do sourcing (contam só no fechamento da task): ${internos}`);
   for (const l of Object.values(lista)) l.sort((a, b) => a.ms - b.ms);
   return { m, lista, amostras };
 }
@@ -215,8 +216,11 @@ async function main() {
     if (c1) { ent.push({ ids, dia: diaSP(new Date(c1.ms)) }); nNova++; } else fora++;
     const cands = (lista[id] || []).filter((c) => !c.autor || ids.includes(c.autor));
     rs.forEach((r, i) => {
-      const fim = rs[i + 1] ? rs[i + 1].ms : Infinity, e = cands.find((c) => c.ms > r.ms && c.ms < fim);
-      if (e) { ent.push({ ids, dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; }
+      const fim = rs[i + 1] ? rs[i + 1].ms : Infinity, e = cands.find((c) => !c.int && c.ms > r.ms && c.ms < fim);
+      if (e) { ent.push({ ids, dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; return; }
+      // só repasse interno (ex.: "@AlanC glifosato - link"): a entrega conta no fechamento da task, não no comentário
+      const ei = cands.find((c) => c.int && c.ms > r.ms && c.ms < fim), cf = ei && l.find((a) => a.tipo === "completed" && a.ms > ei.ms && a.ms < fim);
+      if (cf) { ent.push({ ids, dia: diaSP(new Date(cf.ms)), r: 1 }); nRev++; }
     });
     // Diagnóstico: task concluída hoje que não gerou entrega com a data de hoje (para explicar "entreguei e não contou").
     if (fechada && t.completedAt && diaSP(new Date(t.completedAt)) === diaSP(new Date())) {
