@@ -77,6 +77,15 @@ body.natal .tv{padding-top:1.9em}.gorro{font-style:normal;margin-left:.25em}
 #natal .somb{position:absolute;right:.8vw;bottom:.8vh;pointer-events:auto;cursor:pointer;font:700 max(11px,1.4vh)/1 Montserrat,system-ui,sans-serif;background:rgba(10,14,30,.78);color:#9fb0d0;border:1px solid rgba(255,255,255,.2);border-radius:99em;padding:.55em 1em;opacity:.8}#natal .somb.on{color:#ffd166;border-color:rgba(255,209,102,.5)}#natal .somb:focus-visible{outline:2px solid #ffd166;outline-offset:2px}
 #natal .festa{position:absolute;left:50%;top:13vh;width:max-content;max-width:92vw;text-align:center;font:800 4.4vh/1.15 Montserrat,system-ui,sans-serif;background:linear-gradient(#e03347,#a4161a);color:#fff;padding:.55em 1.4em;border-radius:99em;border:.12em solid #ffd166;box-shadow:0 .3em 1.4em rgba(0,0,0,.55);animation:festa 6.2s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes festa{0%{transform:translate(-50%,-320%);opacity:0}9%{transform:translate(-50%,0) rotate(-2deg);opacity:1}14%{transform:translate(-50%,0) rotate(2deg)}19%{transform:translate(-50%,0) rotate(0)}90%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-80%);opacity:0}}
+.zoa.lz{animation:none;text-shadow:none;color:#fff}.zoa.lz b{font-weight:400;color:var(--c);text-shadow:0 0 .5em var(--c);animation:lzp .9s ease-in-out var(--d) infinite alternate}@keyframes lzp{from{opacity:.35;text-shadow:none}to{opacity:1}}
+.zoa.gl{color:#bfe6ff;text-shadow:0 0 .5em #5aa9ff;animation:treme .12s linear infinite alternate}.zoa.gl u{color:#e8f6ff;text-shadow:none}@keyframes treme{from{transform:translateX(-.04em)}to{transform:translateX(.04em)}}
+.zoa.ch{color:#e9b98a;text-shadow:.06em .06em 0 #5b2d0e}.zoa.ch u{color:#ffd9b0;text-shadow:none}
+#natal .lista{animation-delay:0s;animation-duration:7.2s}#natal .flash{position:absolute;inset:0;background:#fff;animation:flash .7s ease-out both}@keyframes flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+#natal .lista.polar{transform:translate(-50%,-50%) rotate(-3deg);border:.5em solid #fff;border-bottom-width:1.6em;background:#fff8e6}#natal .lista.polar span{display:block;line-height:1.5;margin:.4em 0}
+#natal .conta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#fff;font:800 5vh/1.1 Montserrat,system-ui,sans-serif;background:radial-gradient(ellipse at center,rgba(120,14,24,.96),rgba(60,8,16,.96));border:.14em solid #ffd166;border-radius:.6em;padding:.6em 1.4em;box-shadow:0 .4em 2em rgba(0,0,0,.6);animation:contap 11.5s cubic-bezier(.2,1.3,.4,1) both}#natal .conta i{display:block;font-style:normal;font-size:1.6em}#natal .conta b{display:block;font-size:4.2em;line-height:1;color:#ffd166}#natal .conta span{display:block}
+#natal .conta.sol{background:none;border:0;box-shadow:none;top:16vh;left:86vw;font-size:9vh;animation:contap 5s ease-out both}
+@keyframes contap{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}8%{transform:translate(-50%,-50%) scale(1.06);opacity:1}12%{transform:translate(-50%,-50%) scale(1)}92%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
+#natal .vinh.b{background:radial-gradient(ellipse at center,rgba(40,110,190,.92),rgba(6,10,26,.95) 70%)}#natal .vinh.o{background:radial-gradient(ellipse at center,rgba(150,84,20,.92),rgba(20,10,4,.95) 70%)}
 #natal .duende{position:absolute;left:2.5vw;bottom:2vh;font-size:12vh;line-height:1;animation:surge 11s ease-in-out both}#natal .duende i,#natal .grinch i{font-style:normal;display:inline-block;animation:quica .45s ease-in-out infinite alternate}
 @keyframes surge{0%{transform:translateY(140%)}7%,90%{transform:translateY(0)}100%{transform:translateY(140%)}}
 #natal .grinch{position:absolute;left:0;bottom:5vh;font-size:11vh;line-height:1;white-space:nowrap;animation:furta 11.5s linear both}#natal .grinch .g{filter:hue-rotate(95deg) saturate(1.7) brightness(1.05)}#natal .grinch .sc{font-size:.6em;margin-left:-.15em;animation-delay:.2s}
@@ -112,15 +121,26 @@ const naJanela=ms=>{const o=spP(ms),h=+o.hour;return o.weekday!=="Sat"&&o.weekda
    Só no clima de Natal (01/12 a 06/01). Os números da tabela nunca mudam. */
 const APEL=["Noel","Rena","Panetone","Rabanada","Pisca-Pisca","do Trenó","Duende","Chester","Uva-Passa","de Gorro","Guirlanda","Jingle Bell","Ho-Ho-Ho","Farofa","Presépio","Amigo Oculto","Boneco de Neve","Rodolfo","Salpicão","Peru de Natal","Bola de Natal","Estrela Guia"];let ZOA={},NOELn=0,NOELt=[];
 const DUENDES=["Duende Pimpão","Duende Zé Guizo","Duende Biscoito","Duende Faísca","Duende Pirulito","Duende Tico-Tico","Duende Canela","Duende Sininho"];
-const CENAS=[["ap","Ho ho ho! Aqui é o Alan Noel. Duendes, pichem os nomes!"],["pres","Alan Noel avisa: em dia ganha presente, atrasada ganha carvão!"],["troca",""],["vira","Ho ho ho! Quem virou os nomes? Duendes!!"],["grinch",""],["lista","Alan Noel conferindo a lista dos bonzinhos…"]];
-const nomeZ=id=>{const z=ZOA[id],n=esc(nomeP(id));if(!z)return n;
- if(z.k==="vira")return `<mark class="zoa"><i>🧝</i><s class="vr">${n}</s></mark>`;
- if(z.k==="x1")return `<mark class="zoa xis"><i>🧝</i><s>${n}</s><var>✗</var></mark>`;
- if(z.k==="x2")return `<mark class="zoa"><i>🧝</i><s class="risc">${n}</s> <u>${esc(z.v)}</u></mark>`;
- if(z.k==="rb")return `<mark class="zoa cv"><i>💨</i><u>roubado pelo Grinch!</u></mark>`;
- if(z.k==="dv")return `<mark class="zoa"><i>🎅</i>${n} <u>devolvido!</u></mark>`;
- if(z.k==="pres")return `<mark class="zoa${z.v?"":" cv"}"><i>${z.v?"🎁":"🪨"}</i>${n} <u>${z.v?"ganhou presente":"ganhou carvão"}</u></mark>`;
- return `<mark class="zoa"><i>🧝</i>${n} <u>${esc(z.v)}</u></mark>`};
+/* cenas de Natal (conjunto novo, 17/12): cada uma tem anfitrião, fala e vinheta próprios */
+const CENAS=[
+ {k:"rena",e:"🛷",f:"Ho ho ho! As renas tiraram férias. Quem puxa o trenó agora?",v:["🦌","As renas do Alan Noel sumiram…",""]},
+ {k:"luz",e:"🧝",f:"Liguei o time inteiro na tomada!",v:["💡","Alguém achou o pisca-pisca!","d"]},
+ {k:"gelo",e:"⛄",f:"Brrr! Passei e congelei geral!",v:["❄️","Frente fria chegando do Polo Norte…","b"]},
+ {k:"amigo",e:"🎅",f:"Sorteio do amigo secreto do Alan Noel!",v:["🎁","Hora do amigo secreto!",""]},
+ {k:"pan",e:"🤶",f:"Pergunta séria: panetone ou chocotone?",v:["🍞","A polêmica do Natal vem aí…","o"]},
+ {k:"foto",e:"📸",f:"Foto de Natal do time! Digam xis!",v:["📸","Arrumem o cabelo…","d"]},
+ {k:"conta",e:"🧝‍♀️",f:"Duendes na contagem regressiva!",v:["⏳","Quanto falta mesmo?","g"]}];
+const RENAS=["Rodolfo","Corredora","Dançarina","Empinadora","Raposa","Cometa","Cupido","Trovão","Relâmpago"],LZC=["#ff4d4f","#ffd166","#2fd39a","#5aa9ff","#ff8a3d"];
+const nomeZ=id=>{const z=ZOA[id],n=esc(nomeP(id));if(!z)return n;const m=(c,i,t,u)=>`<mark class="zoa${c}"><i>${i}</i>${t}${u?` <u>${esc(u)}</u>`:""}</mark>`;
+ if(z.k==="rena")return m("","🦌",n,"rena "+z.v);
+ if(z.k==="luz")return m(" lz","💡",[...nomeP(id)].map((c,i)=>`<b style="--c:${LZC[i%5]};--d:${(i%5)*.18}s">${esc(c)}</b>`).join(""));
+ if(z.k==="gelo")return m(" gl","🧊",n,"congelou!");
+ if(z.k==="sol")return m("","☀️",n,"descongelou");
+ if(z.k==="tira")return m("","🎁",n,"tirou alguém…");
+ if(z.k==="tirado")return m("","🎉",n,"foi o sorteado!");
+ if(z.k==="pan")return m(z.v?" ch":"",z.v?"🍫":"🍞",n,z.v?"time chocotone":"time panetone");
+ if(z.k==="foto")return m("","🎅",n,"xis!");
+ return n};
 /* som de Natal quando as entregas de hoje sobem (o navegador só toca depois de um clique no botão) */
 let SOMc=null,SOMm={};
 const somLS=(k,v)=>{if(v!==undefined)SOMm[k]=String(v);try{if(v===undefined){const r=localStorage.getItem(k);return r==null?(SOMm[k]??null):r}localStorage.setItem(k,String(v))}catch(e){return v===undefined?(SOMm[k]??null):null}};
@@ -151,24 +171,26 @@ function vez(ch,todos,n){let q=[];try{q=JSON.parse(somLS(ch)||"[]")}catch(e){}q=
 let NOELv=0;
 /* vinheta: 2,2 s de aviso antes de cada visita */
 function noel(){const el=document.getElementById("natal");if(!el||!document.body.classList.contains("natal")||!D)return;
- const k=CENAS[NOELn%CENAS.length][0],v=k==="grinch"?["👀","Tem alguém verde rondando o Natal…","g"]:k==="troca"?["🧝","Um duende escapou da oficina!","d"]:["🔔","Ho ho ho! O Alan Noel vem aí!",""];
+ const v=CENAS[NOELn%CENAS.length].v;
  clearTimeout(NOELv);el.querySelectorAll(".vinh").forEach(x=>x.remove());
  el.insertAdjacentHTML("beforeend",`<div class="vinh ${v[2]}"><p><i>${v[0]}</i><b>${v[1]}</b><span>✦ ✧ ✦ ✧ ✦</span></p></div>`);
  NOELv=setTimeout(()=>{el.querySelectorAll(".vinh").forEach(x=>x.remove());noel2()},2200)}
 function noel2(){const el=document.getElementById("natal");if(!el||!document.body.classList.contains("natal")||!D)return;
- const ids=Object.values(TIMES).flat(),ap=APEL.slice().sort(()=>Math.random()-.5),cena=CENAS[NOELn++%CENAS.length],k=cena[0];NOELt.forEach(clearTimeout);NOELt=[];if(Object.keys(ZOA).length){ZOA={};pinta()}el.querySelectorAll(".treno,.lista,.pr,.duende,.grinch").forEach(x=>x.remove());
- const vis=vez("tvvit",ids.filter(i=>!CHINA.includes(i)),k==="grinch"?3:k==="troca"?1:0),dn=vez("tvdn",DUENDES,k==="troca"?1:0)[0],T0=ms=>f=>NOELt.push(setTimeout(()=>{f();pinta()},ms));
- let x=k==="troca"?`<div class="duende"><span class="fala">Sou o ${dn}. Esse nome agora é meu!</span><i>🧝</i></div>`:k==="grinch"?`<div class="grinch"><span class="fala">Sou o Grinch… vim roubar o Natal. E uns nomes também!</span><i class="g">👹</i><i class="sc">🎁</i><small>Grinch</small></div>`:`<div class="treno${NOELn%2?"":" baixo"}"><span class="fala">${cena[1]}</span>🦌🦌🦌<span class="sl">🛷<b>🎅</b><small>Alan</small></span><span class="df">🧝</span><span class="df">🧝‍♀️</span><span class="df">🎁</span></div>`;
- if(k==="pres")for(let i=0;i<16;i++)x+=`<span class="pr" style="--x:${(4+i*6.1).toFixed(1)}vw;--d:${(1.2+(i*7%10)/4).toFixed(2)}s;--t:${5+(i*3%5)}s">${i%5===3?"🪨":"🎁"}</span>`;
- if(k==="lista"){const h=hojeS(),m1=h.slice(0,8)+"01",c={};((D&&D.ent)||[]).forEach(t=>{if(t.dia>=m1&&t.dia<=h&&!t.a)(t.ids||[]).forEach(i=>{if(ids.includes(i))c[i]=(c[i]||0)+1})});
-  const top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,3),md=["🥇","🥈","🥉"];
-  x+=`<div class="lista"><b>📜 Lista do Alan Noel</b><span>Os bonzinhos do mês</span>${top.length?top.map((i,j)=>`<p>${md[j]} ${esc(nomeP(i))} <u>${c[i]} ${c[i]===1?"entrega":"entregas"}</u></p>`).join(""):"<p>Ainda sem entregas neste mês</p>"}<em>Ho ho ho! O resto ainda dá tempo!</em></div>`}
- el.insertAdjacentHTML("beforeend",x);
- /* duende: risca UM nome com X e põe o dele · Grinch: some com três nomes e o Alan Noel devolve */
- if(k==="troca"){const a=vis[0];T0(2400)(()=>{ZOA={[a]:{k:"x1"}}});T0(4700)(()=>{ZOA={[a]:{k:"x2",v:dn}}})}
- else if(k==="grinch"){const r=vis.slice(0,3),poe=kk=>()=>{ZOA={};r.forEach(i=>{ZOA[i]={k:kk}})};T0(2600)(poe("rb"));T0(8800)(()=>{poe("dv")();el.insertAdjacentHTML("beforeend",`<div class="treno"><span class="fala">Ho ho ho! Devolve isso, Grinch!</span>🦌🦌🦌<span class="sl">🛷<b>🎅</b><small>Alan</small></span></div>`)})}
- else if(k!=="lista")NOELt.push(setTimeout(()=>{ZOA={};const T=((D&&D.tasks)||[]);ids.forEach((id,i)=>{ZOA[id]=k==="pres"?{k,v:!T.some(t=>(t.ids||[]).includes(id)&&atrasada(t))}:{k,v:ap[i%ap.length]}});pinta()},2400));
- NOELt.push(setTimeout(()=>{ZOA={};pinta();el.querySelectorAll(".treno,.lista,.pr,.duende,.grinch").forEach(x=>x.remove())},13500))}
+ const ids=Object.values(TIMES).flat().filter(i=>!CHINA.includes(i)),c=CENAS[NOELn++%CENAS.length],k=c.k,R=()=>{pinta()};NOELt.forEach(clearTimeout);NOELt=[];if(Object.keys(ZOA).length){ZOA={};R()}el.querySelectorAll(".treno,.lista,.pr,.duende,.grinch,.flash,.conta").forEach(x=>x.remove());
+ const T0=(ms,fn)=>NOELt.push(setTimeout(()=>{fn();R()},ms)),todos=fn=>{ZOA={};ids.forEach((id,i)=>{ZOA[id]=fn(id,i)})},poe=h=>el.insertAdjacentHTML("beforeend",h),emb=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const chuva=(a,n)=>{let x="";for(let i=0;i<n;i++)x+=`<span class="pr" style="--x:${(3+i*(94/n)).toFixed(1)}vw;--d:${(.3+(i*7%10)/4).toFixed(2)}s;--t:${5+(i*3%5)}s">${a[i%a.length]}</span>`;poe(x)};
+ poe(k==="rena"?`<div class="treno${NOELn%2?"":" baixo"}"><span class="fala">${c.f}</span><span class="sl">🛷<b>🎅</b><small>Alan</small></span><span class="df">🧝</span><span class="df">🧝‍♀️</span><span class="df">🎁</span></div>`:`<div class="duende"><span class="fala">${c.f}</span><i>${c.e}</i></div>`);
+ if(k==="rena"){const r=emb(RENAS);T0(2400,()=>todos((id,i)=>({k,v:r[i%r.length]})))}
+ else if(k==="luz")T0(2000,()=>todos(()=>({k})));
+ else if(k==="gelo"){chuva(["❄️","❄️","🧊"],18);T0(2200,()=>todos(()=>({k})));T0(8200,()=>{todos(()=>({k:"sol"}));poe(`<div class="conta sol"><i>☀️</i></div>`)})}
+ else if(k==="amigo"){const p=vez("tvvit",ids,2),cart=q=>`<div class="lista"><b>🎁 Amigo secreto do Alan Noel</b><span>Sorteio valendo</span><p>${esc(nomeP(p[0]))} tirou… <u>${q}</u></p><em>Presente até R$ 50, hein!</em></div>`;
+  T0(1800,()=>{ZOA={[p[0]]:{k:"tira"}};poe(cart("🥁 ???"))});T0(6200,()=>{ZOA={[p[0]]:{k:"tira"},[p[1]]:{k:"tirado"}};el.querySelectorAll(".lista").forEach(x=>x.remove());poe(cart(esc(nomeP(p[1]))+"! 🎉"));chuva(["🎁","🎉","✨"],14)})}
+ else if(k==="pan"){const t=emb(ids.map((_,i)=>i%2)),ch=t.filter(Boolean).length,pa=t.length-ch;T0(2200,()=>todos((id,i)=>({k,v:t[i]})));
+  T0(6500,()=>poe(`<div class="lista"><b>Placar do time</b><span>Panetone ou chocotone?</span><p>🍞 Panetone <u>${pa}</u></p><p>🍫 Chocotone <u>${ch}</u></p><em>${pa===ch?"Empate. A ceia vai ter os dois!":ch>pa?"Chocotone levou. Uva-passa chora.":"Panetone raiz venceu!"}</em></div>`))}
+ else if(k==="foto"){T0(2200,()=>todos(()=>({k})));T0(4300,()=>poe(`<div class="flash"></div>`));T0(4900,()=>{chuva(["✨","⭐","🎄"],14);poe(`<div class="lista polar"><b>📸 Sourcing · Natal ${new Date().getFullYear()}</b><span>${ids.map(i=>esc(nomeP(i))).join(" · ")}</span><em>Ficou linda. Vai pro mural!</em></div>`)})}
+ else if(k==="conta"){const h=new Date(),d0=new Date(h.getFullYear(),h.getMonth(),h.getDate()),nt=new Date(h.getFullYear(),11,25),an=new Date(h.getFullYear()+(h.getMonth()===11?1:0),0,1),al=d0<=nt?nt:an,n=Math.round((al-d0)/864e5),q=al===nt?"o Natal":"o Ano Novo";
+  T0(1800,()=>{poe(`<div class="conta"><i>${al===nt?"🎄":"🎆"}</i><b>${n===0?"É hoje!":n}</b><span>${n===0?(al===nt?"Feliz Natal, time!":"Feliz Ano Novo, time!"):(n===1?"dia para ":"dias para ")+q}</span></div>`);chuva(al===nt?["🎄","⭐","🎁"]:["🎆","✨","🥂"],16)})}
+ NOELt.push(setTimeout(()=>{ZOA={};R();el.querySelectorAll(".treno,.lista,.pr,.duende,.grinch,.flash,.conta").forEach(x=>x.remove())},13500))}
 setInterval(noel,75000);setTimeout(noel,12000);
 function fimAno(h){const a=h.slice(0,4),m=h.slice(5,7),nat=m==="12"&&h<=a+"-12-25"?a+"-12-25":"",ano=m==="12"?a+"-12-31":"";return{nat,ano,clima:m==="12"||(m==="01"&&h.slice(8)<="06")}}
 (function(){const h=dS(new Date()),el=document.getElementById("natal");if(!el||!fimAno(h).clima)return;document.body.classList.add("natal");
