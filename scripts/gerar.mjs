@@ -69,11 +69,16 @@ const data = (s) => (/^\d{4}-\d\d-\d\d/.test(s || "") ? s.slice(0, 10) : "");
 // Devolve m = { idDaTask: { sim, pl, cat, pr } } (ms do mais recente de cada tipo) e
 // lista = { idDaTask: [{ ms, autor }] } com todos, para achar o que foi entregue depois de cada reabertura.
 // Código de rastreio: sequência com 8 ou mais dígitos, com ou sem letras em volta (ex.: 3406617594, JYM800113254150).
+// Recado interno (Kitas, 17/12, caso CITROSUCO 27099713): comentário que marca só a gestão do sourcing (ex.: "@AlanC glifosato - link")
+// é repasse dentro do time, não entrega ao comercial; não vale como evidência.
+const INTERNOS = ["@alanc", "@lucasm"];
+const soInterno = (txt) => { const ms = (String(txt || "").toLowerCase().match(/@[a-z0-9à-ú_.]+/g) || []); return ms.length > 0 && ms.every((x) => INTERNOS.includes(x)); };
 const COD_RASTREIO = /(^|[^0-9A-Za-z])[A-Za-z]{0,6}\d{8,}[A-Za-z]{0,4}(?![0-9A-Za-z])/;
 async function evidencias(desde) {
   const m = {}, lista = {}, amostras = {}, de = Date.parse(desde + "T00:00:00Z") || 0;
   // Entrega parcial (Kitas, 17/12): comentário com a palavra "parcial" (ex.: "segue PL parcial") não vale como evidência; ainda falta entregar.
   const parciais = new Set();
+  let internos = 0;
   for (const [termo, k] of [["parcial", "parcial"], ["app/tasks/", "sim"], ["sharepoint", "pl"], ["catalogo", "cat"], ["usd", "pr"], ["preço", "pr"], ["rastreio", "am"]]) {
     let n = 0;
     for (let page = 1; page <= 8; page++) {
@@ -91,6 +96,7 @@ async function evidencias(desde) {
         const autor = pb && typeof pb === "object" ? String(pb.id || "") : pb != null ? String(pb) : "";
         if (k === "parcial") { parciais.add(id + "|" + ms); n++; continue; }
         if (parciais.has(id + "|" + ms)) continue;
+        if (k !== "am" && soInterno(c.body)) { internos++; continue; }
         if (k === "am") {
           // Amostra (Kitas, 16/12): só vale o comentário que traz o código de rastreio, não o que pede ou cobra o código.
           if (COD_RASTREIO.test(String(c.body || ""))) (amostras[String(id)] || (amostras[String(id)] = [])).push({ ms, autor });
@@ -105,6 +111,7 @@ async function evidencias(desde) {
     }
     console.log(`comentários "${termo}" em tasks do projeto: ${n}`);
   }
+  console.log(`comentários só para a gestão do sourcing, fora das evidências: ${internos}`);
   for (const l of Object.values(lista)) l.sort((a, b) => a.ms - b.ms);
   return { m, lista, amostras };
 }
