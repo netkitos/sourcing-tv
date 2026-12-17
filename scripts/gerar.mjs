@@ -72,7 +72,9 @@ const data = (s) => (/^\d{4}-\d\d-\d\d/.test(s || "") ? s.slice(0, 10) : "");
 const COD_RASTREIO = /(^|[^0-9A-Za-z])[A-Za-z]{0,6}\d{8,}[A-Za-z]{0,4}(?![0-9A-Za-z])/;
 async function evidencias(desde) {
   const m = {}, lista = {}, amostras = {}, de = Date.parse(desde + "T00:00:00Z") || 0;
-  for (const [termo, k] of [["app/tasks/", "sim"], ["sharepoint", "pl"], ["catalogo", "cat"], ["usd", "pr"], ["preço", "pr"], ["rastreio", "am"]]) {
+  // Entrega parcial (Kitas, 17/12): comentário com a palavra "parcial" (ex.: "segue PL parcial") não vale como evidência; ainda falta entregar.
+  const parciais = new Set();
+  for (const [termo, k] of [["parcial", "parcial"], ["app/tasks/", "sim"], ["sharepoint", "pl"], ["catalogo", "cat"], ["usd", "pr"], ["preço", "pr"], ["rastreio", "am"]]) {
     let n = 0;
     for (let page = 1; page <= 8; page++) {
       const j = await pagina("/projects/api/v3/comments.json", { searchTerm: termo, updatedAfter: desde + "T00:00:00Z", pageSize: 500, page });
@@ -87,6 +89,8 @@ async function evidencias(desde) {
         if (!id || ms < de) continue;
         const pb = c.postedBy != null ? c.postedBy : c.postedByUserId != null ? c.postedByUserId : c.userId;
         const autor = pb && typeof pb === "object" ? String(pb.id || "") : pb != null ? String(pb) : "";
+        if (k === "parcial") { parciais.add(id + "|" + ms); n++; continue; }
+        if (parciais.has(id + "|" + ms)) continue;
         if (k === "am") {
           // Amostra (Kitas, 16/12): só vale o comentário que traz o código de rastreio, não o que pede ou cobra o código.
           if (COD_RASTREIO.test(String(c.body || ""))) (amostras[String(id)] || (amostras[String(id)] = [])).push({ ms, autor });
