@@ -157,7 +157,7 @@ function noel2(){const el=document.getElementById("natal");if(!el||!document.bod
  else if(k==="grinch"){const r=vis.slice(0,3),poe=kk=>()=>{ZOA={};r.forEach(i=>{ZOA[i]={k:kk}})};T0(2600)(poe("rb"));T0(8800)(()=>{poe("dv")();el.insertAdjacentHTML("beforeend",`<div class="treno"><span class="fala">Ho ho ho! Devolve isso, Grinch!</span>🦌🦌🦌<span class="sl">🛷<b>🎅</b><small>Alan</small></span></div>`)})}
  else if(k!=="lista")NOELt.push(setTimeout(()=>{ZOA={};const T=((D&&D.tasks)||[]);ids.forEach((id,i)=>{ZOA[id]=k==="pres"?{k,v:!T.some(t=>(t.ids||[]).includes(id)&&atrasada(t))}:{k,v:ap[i%ap.length]}});pinta()},2400));
  NOELt.push(setTimeout(()=>{ZOA={};pinta();el.querySelectorAll(".treno,.lista,.pr,.duende,.grinch").forEach(x=>x.remove())},13500))}
-setInterval(noel,150000);setTimeout(noel,25000);
+setInterval(noel,75000);setTimeout(noel,12000);
 function fimAno(h){const a=h.slice(0,4),m=h.slice(5,7),nat=m==="12"&&h<=a+"-12-25"?a+"-12-25":"",ano=m==="12"?a+"-12-31":"";return{nat,ano,clima:m==="12"||(m==="01"&&h.slice(8)<="06")}}
 (function(){const h=dS(new Date()),el=document.getElementById("natal");if(!el||!fimAno(h).clima)return;document.body.classList.add("natal");
  const C=["#ff4d4f","#ffd166","#2fd39a","#5aa9ff","#ff8a3d"];let x='<div class="luz">';for(let i=0;i<34;i++)x+=`<i style="--c:${C[i%5]};--d:${(i%5)*.45}s"></i>`;x+="</div>";
