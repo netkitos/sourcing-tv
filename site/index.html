@@ -37,9 +37,25 @@ body{background:radial-gradient(1200px 520px at 0 0,var(--glow),transparent 70%)
 .tvb.tvr2.mini{flex-direction:row;align-items:baseline;gap:1em;padding:.55em 1em;border-width:1px}.tvb.tvr2.mini b{font-size:1.1em;font-weight:800}.tvb.tvr2.mini span{color:#bfeede;font-size:1em}
 .tvcol.r3m{grid-template-rows:auto minmax(0,1fr) auto}.r3m .tve b{font-size:3.4em}.r3m .tve p{font-size:.74em;white-space:nowrap}.r3m .tve p s{margin:0 .2em}.r3m .tvb:last-child{padding:.9em 1em}
 @media(max-width:820px){.tvks{grid-template-columns:repeat(2,minmax(0,1fr))}.tvcol.r3m{grid-template-rows:none}.r3m .tve p{white-space:normal}.r3m .tve b{font-size:2.2em}}
+
+/* Fim de ano (Kitas, 17/12): indicadores "Vencem até o Natal / Ano Novo" e clima de Natal de 01/12 a 06/01 */
+.tvks.fa{grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,1.12fr))}
+.tvk.nat{border-color:#e5484d;background:linear-gradient(160deg,rgba(229,72,77,.22),rgba(34,195,142,.10) 70%),var(--pan)}.tvk.nat b{color:#fff}.tvk.nat small{color:#ffd0d2}
+.tvk.ano{border-color:#f5c451;background:linear-gradient(160deg,rgba(245,196,81,.20),rgba(61,123,255,.10) 70%),var(--pan)}.tvk.ano b{color:#ffe08a}.tvk.ano small{color:#ffe9b0}
+.tvk.nat,.tvk.ano{position:relative;overflow:hidden}.tvk .ico{position:absolute;right:.3em;bottom:.22em;font-size:2.9em;line-height:1;font-style:normal}
+#natal{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;display:none}body.natal #natal{display:block}
+#natal .luz{position:absolute;top:0;left:0;right:0;height:1.5vh;display:flex;justify-content:space-around;align-items:flex-start;border-top:.18vh solid #1f3a2b}
+#natal .luz i{width:.9vh;height:1.25vh;border-radius:0 0 50% 50%;background:var(--c);box-shadow:0 0 1.2vh .25vh var(--c);animation:pisca 2.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes pisca{0%,100%{opacity:1}50%{opacity:.28}}
+#natal .fl{position:absolute;top:-3vh;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o);animation:neve var(--t) linear infinite;animation-delay:var(--d);will-change:transform}
+@keyframes neve{to{transform:translate3d(var(--dx),106vh,0)}}
+body.natal .tv{padding-top:1.9em}.gorro{font-style:normal;margin-left:.25em}
+@media(prefers-reduced-motion:reduce){#natal .fl{display:none}#natal .luz i{animation:none}}
+@media(max-width:820px){.tvks.fa{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
+<div id="natal" aria-hidden="true"></div>
 <div id="app"><div class="tv"><div class="tvw">Carregando…</div></div></div>
 <script>
 /* Página da TV do setor de Sourcing. Lê dados.json, gerado pelo robô do repositório a partir do Teamwork. */
@@ -56,6 +72,12 @@ const CHINA=["274267","275510","258350"];let CH=false;function gira(){CH=!CH;pin
 /* próxima rodada do robô: a cada 10 min, dias úteis, das 7h às 20h59 de Brasília (igual ao cron do workflow) */
 const spP=ms=>{const o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",weekday:"short",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date(ms)).forEach(x=>o[x.type]=x.value);return o};
 const naJanela=ms=>{const o=spP(ms),h=+o.hour;return o.weekday!=="Sat"&&o.weekday!=="Sun"&&h>=7&&h<21};
+/* Fim de ano: datas dos indicadores e clima de Natal (01/12 a 06/01). A camada #natal fica fora do #app para a neve não reiniciar a cada redesenho. */
+function fimAno(h){const a=h.slice(0,4),m=h.slice(5,7),nat=m==="12"&&h<=a+"-12-25"?a+"-12-25":"",ano=m==="12"?a+"-12-31":"";return{nat,ano,clima:m==="12"||(m==="01"&&h.slice(8)<="06")}}
+(function(){const h=dS(new Date()),el=document.getElementById("natal");if(!el||!fimAno(h).clima)return;document.body.classList.add("natal");
+ const C=["#ff4d4f","#ffd166","#2fd39a","#5aa9ff","#ff8a3d"];let x='<div class="luz">';for(let i=0;i<34;i++)x+=`<i style="--c:${C[i%5]};--d:${(i%5)*.45}s"></i>`;x+="</div>";
+ for(let i=0;i<34;i++){const s=(.25+((i*37)%10)/14).toFixed(2),t=14+((i*53)%14);x+=`<span class="fl" style="--x:${((i*29.7)%100).toFixed(1)}vw;--s:${s}vh;--o:${(.25+((i*17)%10)/22).toFixed(2)};--t:${t}s;--d:-${((i*7.3)%t).toFixed(1)}s;--dx:${(((i*13)%9)-4)}vw"></span>`}
+ el.innerHTML=x})();
 function proxima(){const P=6e5;let t=Math.max(Date.now()+6e4,((D&&D.em)||Date.now())+P),n=0;while(!naJanela(t)&&n++<1100)t+=P;
  const d=new Date(t),hoje=d.toDateString()===new Date().toDateString();
  return "próxima por volta de "+(hoje?"":d.toLocaleDateString("pt-BR",{weekday:"long"})+", ")+fh(t)}
@@ -76,6 +98,7 @@ function pinta(){
  if(!D){app.innerHTML=`<div class="tv"><div class="tvw">${ERRO?esc(ERRO):"Carregando…"}</div></div>`;return}
  const h=hojeS(),wd=(new Date(h+"T12:00:00").getDay()+6)%7,seg=somaD(h,-wd),dom=somaD(seg,6),m1=h.slice(0,8)+"01";
  /* entregas e reabertas da TV: só as que têm responsável do sourcing (Kitas, 16/12), para o total bater com os nomes *//* também contam nas entregas, fora das tabelas dos times (Kitas, 16/12): noturno (Jonathan Corrêa, Natalia Calchi) e o gestor Alan Castellano. Paulo Cesar (purchase), João Oliveira e Juliana (comercial) não contam */const NOTURNO=["274566","271196","275222"],SRC=new Set([...Object.values(TIMES).flat(),...NOTURNO]),doS=t=>(t.ids||[]).some(i=>SRC.has(i));const T=D.tasks||[],E=(D.ent||[]).filter(doS),naSem=t=>!!t.prazo&&t.prazo>=h&&t.prazo<=dom;
+ /* fim de ano: abertas com prazo de hoje até 25/12 e de 26/12 até 31/12; some depois de cada data */const FA=fimAno(h),ateN=FA.nat?T.filter(t=>t.prazo&&t.prazo>=h&&t.prazo<=FA.nat):[],ateA=FA.ano?T.filter(t=>t.prazo&&t.prazo>=(FA.nat&&h<=FA.nat?somaD(FA.nat,1):h)&&t.prazo<=FA.ano):[];
  const late=T.filter(atrasada).sort((a,b)=>a.prazo<b.prazo?-1:1),hj=T.filter(t=>t.prazo===h),sem=T.filter(naSem),cot=T.filter(t=>/cota/.test(t.col)),ni=T.filter(t=>t.col==="Não Iniciado"),rb=T.filter(t=>t.rb);
  const eD=l=>[l.filter(t=>t.dia===h).length,l.filter(t=>t.dia>=seg&&t.dia<=h).length,l.filter(t=>t.dia>=m1&&t.dia<=h).length],tot=eD(E.filter(t=>!t.r&&!t.a)),am=eD(E.filter(t=>t.a)),rv=eD(E.filter(t=>t.r)),amx=i=>am[i]?`<s>·</s><u class="am">${am[i]} ${am[i]===1?"amostra":"amostras"}</u>`:"",duo=i=>`<b>${(D.rbOk?tot[i]+rv[i]:tot[i])+am[i]}</b>`,det=i=>D.rbOk?`<p><u>${tot[i]} ${tot[i]===1?"nova":"novas"}</u><s>·</s><u class="rw">${rv[i]} review</u>${amx(i)}</p>`:am[i]?`<p>${amx(i).replace("<s>·</s>","")}</p>`:"",rt=eD((D.reab||[]).filter(doS)),rbx=i=>D.rbOk?`<i>${rt[i]} ${rt[i]===1?"reaberta":"reabertas"}</i>`:"";
  const k=(l,v,c,sub)=>`<div class="tvk ${c||""}"><small>${l}</small><b>${v}</b><span>${sub||""}</span></div>`;
@@ -85,8 +108,8 @@ function pinta(){
  /* na TV o time da China não aparece (pedido do Kitas, 16/12): nem as pessoas, nem as tasks só delas */const time=n=>{const ids=TIMES[n].filter(i=>!CHINA.includes(i)),l=T.filter(t=>t.ids.some(i=>ids.includes(i))),vis=ids;const sa=!l.some(atrasada);return `<section class="tvb${sa?" semat":""}"><h2>${esc(n)}<em>${l.length} abertas, ${sa?"nenhuma atrasada":l.filter(atrasada).length+" atrasadas"}</em></h2><div class="tvp hd"><b></b><span>Abertas</span><span class="a">Atras.</span><span>Vencem na<br>semana</span><span>Entregas<br>novas (mês)</span><span>Entregas<br>review (mês)</span></div>${vis.slice().sort((x,y)=>ab(y)-ab(x)).map(pes).join("")}</section>`};
  const tr=temR(),RH=tr?reun():"",NL=tr&&!RMINI?2:7,pgs=Math.max(1,Math.ceil(late.length/NL)),pg=PG%pgs,lp=late.slice(pg*NL,pg*NL+NL);
  const velho=Date.now()-D.em>45*60000;
- app.innerHTML=`<div class="tv${REC?" comrec":""}"><header class="tvh"><div class="tvt"><b>Sourcing</b><span>Chinalink · SOURCING TASK</span></div><div class="tvc"><b>${fh(Date.now())}</b><span>${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"})}</span></div><div class="tva"><span class="${velho?"velho":""}">${velho?"Dados de ":"Teamwork lido às "}${fh(D.em)}${velho?", sem atualização recente":""}</span><span class="prox">${proxima()}</span></div></header>
- <div class="tvks">${k("Abertas",T.length,"","no board")}${k("Atrasadas",late.length,late.length?"bad":"ok",late.length?"prazo já passou":"tudo em dia")}${k("Vencem hoje",hj.length,hj.length?"warn":"","prazo de hoje")}${k("Vencem na semana",sem.length,"","até "+fS(dom))}${k("Entregas hoje",(D.rbOk?tot[0]+rv[0]:tot[0])+am[0],"ok",D.rbOk?`${tot[0]} ${tot[0]===1?"nova":"novas"} · ${rv[0]} review${am[0]?` · ${am[0]} ${am[0]===1?"amostra":"amostras"}`:""}`:"concluídas hoje")}</div>
+ app.innerHTML=`<div class="tv${REC?" comrec":""}"><header class="tvh"><div class="tvt"><b>Sourcing${FA.clima?'<i class="gorro">🎅</i>':""}</b><span>Chinalink · SOURCING TASK</span></div><div class="tvc"><b>${fh(Date.now())}</b><span>${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"})}</span></div><div class="tva"><span class="${velho?"velho":""}">${velho?"Dados de ":"Teamwork lido às "}${fh(D.em)}${velho?", sem atualização recente":""}</span><span class="prox">${proxima()}</span></div></header>
+ <div class="tvks${FA.nat||FA.ano?" fa":""}">${k("Abertas",T.length,"","no board")}${k("Atrasadas",late.length,late.length?"bad":"ok",late.length?"prazo já passou":"tudo em dia")}${k("Vencem hoje",hj.length,hj.length?"warn":"","prazo de hoje")}${k("Vencem na semana",sem.length,"","até "+fS(dom))}${k("Entregas hoje",(D.rbOk?tot[0]+rv[0]:tot[0])+am[0],"ok",D.rbOk?`${tot[0]} ${tot[0]===1?"nova":"novas"} · ${rv[0]} review${am[0]?` · ${am[0]} ${am[0]===1?"amostra":"amostras"}`:""}`:"concluídas hoje")}${FA.nat?k("Vencem até o Natal",ateN.length,"nat","de hoje a 25/12").replace("</div>",'<i class="ico">🎄</i></div>'):""}${FA.ano?k("Vencem até o Ano Novo",ateA.length,"ano",FA.nat?"de 26/12 a 31/12":"de hoje a 31/12").replace("</div>",'<i class="ico">🎆</i></div>'):""}</div>
  ${REC?`<div class="tvr"><b>Recado da gestão</b><span>${esc(REC).replace(/&lt;3/g,'<i class="hrt">♥</i>')}</span></div>`:""}
  <div class="tvm"><div class="tvcol">${Object.keys(TIMES).map(time).join("")}</div>
  <div class="tvcol${tr?(RMINI?" r3m":" r3"):""}${REC?" rc":""}">${RH}<section class="tvb grow${late.length?"":" zero"}"><h2>Atrasadas<em>${late.length?`${late.length} no total${pgs>1?`, página ${pg+1} de ${pgs}`:""}`:""}</em></h2>${late.length?`<ul class="tvl">${lp.map(t=>`<li><span><b>${esc(t.cli||"Sem cliente")}</b><small>${esc(t.prod)}</small></span><i>${esc(t.ids.map(nomeP).filter(n=>n!=="Outros").join(", ")||"Outros")}</i><u class="bad">${dAtr(t)}d</u></li>`).join("")}</ul>`:`${(()=>{const ps=Object.values(TIMES).flat().filter(i=>ab(i)>0),q=ps[PG%Math.max(1,ps.length)],n=q?ab(q):0;return `<div class="tvz"><span class="zn">0</span><div><b>Nenhuma task atrasada. Parabéns, time!</b><span>${q?`Mandou bem, <strong>${esc(nomeP(q))}</strong>: ${n} ${n===1?"task aberta":"tasks abertas"}, tudo em dia.`:"Tudo em dia no board."}</span></div></div>`})()}`}</section>
