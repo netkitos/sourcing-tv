@@ -95,22 +95,22 @@ const naJanela=ms=>{const o=spP(ms),h=+o.hour;return o.weekday!=="Sat"&&o.weekda
 /* Visita do Papai Noel (o Alan): a cada 2,5 min (a primeira 25 s depois de abrir) o trenó cruza a tela e acontece uma de quatro situações, em rodízio, por ~11 s:
    apelidos de Natal pichados nos nomes · nomes de ponta-cabeça · presente para quem está em dia e carvão para quem tem atrasada · a Lista do Alan Noel com quem mais entregou no mês.
    Só no clima de Natal (01/12 a 06/01). Os números da tabela nunca mudam. */
-const APEL=["Noel","Rena","Panetone","Rabanada","Pisca-Pisca","do Trenó","Duende","Chester","Uva-Passa","de Gorro","Guirlanda","Jingle Bell","Ho-Ho-Ho","Farofa","Presépio","Amigo Oculto","Boneco de Neve","Rodolfo","Salpicão","Peru de Natal","Bola de Natal","Estrela Guia"];let ZOA={},NOELn=0;
+const APEL=["Noel","Rena","Panetone","Rabanada","Pisca-Pisca","do Trenó","Duende","Chester","Uva-Passa","de Gorro","Guirlanda","Jingle Bell","Ho-Ho-Ho","Farofa","Presépio","Amigo Oculto","Boneco de Neve","Rodolfo","Salpicão","Peru de Natal","Bola de Natal","Estrela Guia"];let ZOA={},NOELn=0,NOELt=[];
 const CENAS=[["ap","Ho ho ho! Aqui é o Alan Noel. Duendes, pichem os nomes!"],["pres","Alan Noel avisa: em dia ganha presente, atrasada ganha carvão!"],["vira","Ho ho ho! Quem virou os nomes? Duendes!!"],["lista","Alan Noel conferindo a lista dos bonzinhos…"]];
 const nomeZ=id=>{const z=ZOA[id],n=esc(nomeP(id));if(!z)return n;
  if(z.k==="vira")return `<mark class="zoa"><i>🧝</i><s>${n}</s></mark>`;
  if(z.k==="pres")return `<mark class="zoa${z.v?"":" cv"}"><i>${z.v?"🎁":"🪨"}</i>${n} <u>${z.v?"ganhou presente":"ganhou carvão"}</u></mark>`;
  return `<mark class="zoa"><i>🧝</i>${n} <u>${esc(z.v)}</u></mark>`};
 function noel(){const el=document.getElementById("natal");if(!el||!document.body.classList.contains("natal")||!D)return;
- const ids=Object.values(TIMES).flat(),ap=APEL.slice().sort(()=>Math.random()-.5),cena=CENAS[NOELn++%CENAS.length],k=cena[0];el.querySelectorAll(".treno,.lista,.pr").forEach(x=>x.remove());
+ const ids=Object.values(TIMES).flat(),ap=APEL.slice().sort(()=>Math.random()-.5),cena=CENAS[NOELn++%CENAS.length],k=cena[0];NOELt.forEach(clearTimeout);NOELt=[];if(Object.keys(ZOA).length){ZOA={};pinta()}el.querySelectorAll(".treno,.lista,.pr").forEach(x=>x.remove());
  let x=`<div class="treno${NOELn%2?"":" baixo"}"><span class="fala">${cena[1]}</span>🦌🦌🦌<span class="sl">🛷<b>🎅</b><small>Alan</small></span><span class="df">🧝</span><span class="df">🧝‍♀️</span><span class="df">🎁</span></div>`;
  if(k==="pres")for(let i=0;i<16;i++)x+=`<span class="pr" style="--x:${(4+i*6.1).toFixed(1)}vw;--d:${(1.2+(i*7%10)/4).toFixed(2)}s;--t:${5+(i*3%5)}s">${i%5===3?"🪨":"🎁"}</span>`;
  if(k==="lista"){const h=hojeS(),m1=h.slice(0,8)+"01",c={};((D&&D.ent)||[]).forEach(t=>{if(t.dia>=m1&&t.dia<=h&&!t.a)(t.ids||[]).forEach(i=>{if(ids.includes(i))c[i]=(c[i]||0)+1})});
   const top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,3),md=["🥇","🥈","🥉"];
   x+=`<div class="lista"><b>📜 Lista do Alan Noel</b><span>Os bonzinhos do mês</span>${top.length?top.map((i,j)=>`<p>${md[j]} ${esc(nomeP(i))} <u>${c[i]} ${c[i]===1?"entrega":"entregas"}</u></p>`).join(""):"<p>Ainda sem entregas neste mês</p>"}<em>Ho ho ho! O resto ainda dá tempo!</em></div>`}
  el.insertAdjacentHTML("beforeend",x);
- if(k!=="lista")setTimeout(()=>{ZOA={};const T=((D&&D.tasks)||[]);ids.forEach((id,i)=>{ZOA[id]=k==="pres"?{k,v:!T.some(t=>(t.ids||[]).includes(id)&&atrasada(t))}:{k,v:ap[i%ap.length]}});pinta()},2400);
- setTimeout(()=>{ZOA={};pinta();el.querySelectorAll(".treno,.lista,.pr").forEach(x=>x.remove())},13500)}
+ if(k!=="lista")NOELt.push(setTimeout(()=>{ZOA={};const T=((D&&D.tasks)||[]);ids.forEach((id,i)=>{ZOA[id]=k==="pres"?{k,v:!T.some(t=>(t.ids||[]).includes(id)&&atrasada(t))}:{k,v:ap[i%ap.length]}});pinta()},2400));
+ NOELt.push(setTimeout(()=>{ZOA={};pinta();el.querySelectorAll(".treno,.lista,.pr").forEach(x=>x.remove())},13500))}
 setInterval(noel,150000);setTimeout(noel,25000);
 function fimAno(h){const a=h.slice(0,4),m=h.slice(5,7),nat=m==="12"&&h<=a+"-12-25"?a+"-12-25":"",ano=m==="12"?a+"-12-31":"";return{nat,ano,clima:m==="12"||(m==="01"&&h.slice(8)<="06")}}
 (function(){const h=dS(new Date()),el=document.getElementById("natal");if(!el||!fimAno(h).clima)return;document.body.classList.add("natal");
