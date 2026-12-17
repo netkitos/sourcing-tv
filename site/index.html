@@ -47,10 +47,10 @@ body{background:radial-gradient(1200px 520px at 0 0,var(--glow),transparent 70%)
 #natal .luz{position:absolute;top:0;left:0;right:0;height:1.5vh;display:flex;justify-content:space-around;align-items:flex-start;border-top:.18vh solid #1f3a2b}
 #natal .luz i{width:.9vh;height:1.25vh;border-radius:0 0 50% 50%;background:var(--c);box-shadow:0 0 1.2vh .25vh var(--c);animation:pisca 2.4s ease-in-out infinite;animation-delay:var(--d)}
 @keyframes pisca{0%,100%{opacity:1}50%{opacity:.28}}
-#natal .fl{position:absolute;top:-3vh;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o);animation:neve var(--t) linear infinite;animation-delay:var(--d);will-change:transform}
-@keyframes neve{to{transform:translate3d(var(--dx),106vh,0)}}
+#natal .fl{position:absolute;top:-6vh;left:var(--x);font-size:var(--s);line-height:1;color:#fff;opacity:var(--o);text-shadow:0 0 .5vh rgba(190,220,255,.9);animation:neve var(--t) linear infinite;animation-delay:var(--d);will-change:transform}
+@keyframes neve{50%{transform:translate3d(calc(var(--dx)*-1),53vh,0) rotate(180deg)}to{transform:translate3d(var(--dx),112vh,0) rotate(360deg)}}
 body.natal .tv{padding-top:1.9em}.gorro{font-style:normal;margin-left:.25em}
-@media(prefers-reduced-motion:reduce){#natal .fl{display:none}#natal .luz i{animation:none}}
+@media(prefers-reduced-motion:reduce){#natal .luz i{animation:none}}
 @media(max-width:820px){.tvks.fa{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -76,7 +76,8 @@ const naJanela=ms=>{const o=spP(ms),h=+o.hour;return o.weekday!=="Sat"&&o.weekda
 function fimAno(h){const a=h.slice(0,4),m=h.slice(5,7),nat=m==="12"&&h<=a+"-12-25"?a+"-12-25":"",ano=m==="12"?a+"-12-31":"";return{nat,ano,clima:m==="12"||(m==="01"&&h.slice(8)<="06")}}
 (function(){const h=dS(new Date()),el=document.getElementById("natal");if(!el||!fimAno(h).clima)return;document.body.classList.add("natal");
  const C=["#ff4d4f","#ffd166","#2fd39a","#5aa9ff","#ff8a3d"];let x='<div class="luz">';for(let i=0;i<34;i++)x+=`<i style="--c:${C[i%5]};--d:${(i%5)*.45}s"></i>`;x+="</div>";
- for(let i=0;i<34;i++){const s=(.25+((i*37)%10)/14).toFixed(2),t=14+((i*53)%14);x+=`<span class="fl" style="--x:${((i*29.7)%100).toFixed(1)}vw;--s:${s}vh;--o:${(.25+((i*17)%10)/22).toFixed(2)};--t:${t}s;--d:-${((i*7.3)%t).toFixed(1)}s;--dx:${(((i*13)%9)-4)}vw"></span>`}
+ /* neve bem visível (pedido do Kitas, 17/12): 64 flocos, de pontinhos a cristais */
+ for(let i=0;i<64;i++){const s=(1.1+((i*37)%10)/4.2).toFixed(2),t=9+((i*53)%13);x+=`<span class="fl" style="--x:${((i*29.7)%100).toFixed(1)}vw;--s:${s}vh;--o:${(.5+((i*17)%10)/20).toFixed(2)};--t:${t}s;--d:-${((i*7.3)%t).toFixed(1)}s;--dx:${(((i*13)%9)-4)}vw">${i%3?"❄":"•"}</span>`}
  el.innerHTML=x})();
 function proxima(){const P=6e5;let t=Math.max(Date.now()+6e4,((D&&D.em)||Date.now())+P),n=0;while(!naJanela(t)&&n++<1100)t+=P;
  const d=new Date(t),hoje=d.toDateString()===new Date().toDateString();
