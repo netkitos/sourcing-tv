@@ -195,6 +195,13 @@ async function main() {
   const DEPOIS = new Set(["Cliente", "Amostra", "Purchase/Projeto Fechado", "Done"]);
   const colDe = (t) => { const st = (t.workflowStages || []).find((w) => w.workflowId === WORKFLOW) || (t.workflowStages || [])[0]; return (st && STG[st.stageId]) || ""; };
   let nNova = 0, nRev = 0, nCat = 0, fora = 0, nAm = 0;
+  // Task com mais de um responsável (Kitas, 17/12, caso F2H 27096807: "foi só o Victor, não conta a Max"):
+  // a entrega vai para quem postou a evidência (o comentário de responsável mais recente até aquele momento); sem comentário de responsável, vale para todos.
+  const quem = (id, ids, ate) => {
+    if (ids.length < 2) return ids;
+    const c = (lista[id] || []).filter((x) => x.autor && ids.includes(x.autor) && x.ms <= ate + 6e5).pop();
+    return c ? [c.autor] : ids;
+  };
   for (const t of [...fe.tasks, ...ab.tasks.filter((x) => !fechadas.has(String(x.id)))]) {
     const id = String(t.id), ids = idsDe(t), fechada = fechadas.has(id), l = hist[id] || [], o = ev[id];
     // AMOSTRA (a: 1): o responsável registrou o código de rastreio da amostra.
@@ -206,21 +213,21 @@ async function main() {
       // nunca reaberta no período
       // task de amostra fechada sem PL/simulação/catálogo no período: a entrega é a amostra (já contada acima), fechar não conta de novo (Kitas, 17/12)
       const soAmostra = !o && temAm;
-      if (fechada) { if (t.completedAt && !soAmostra) { ent.push({ ids, dia: diaSP(new Date(t.completedAt)) }); nNova++; } }
-      else if (o && o.pl && o.sim) { ent.push({ ids, dia: diaSP(new Date(o.sim)) }); nNova++; }
-      else if (o && o.cat && !o.sim && DEPOIS.has(colDe(t))) { ent.push({ ids, dia: diaSP(new Date(o.cat)) }); nNova++; nCat++; }
+      if (fechada) { if (t.completedAt && !soAmostra) { ent.push({ ids: quem(id, ids, Date.parse(t.completedAt)), dia: diaSP(new Date(t.completedAt)) }); nNova++; } }
+      else if (o && o.pl && o.sim) { ent.push({ ids: quem(id, ids, o.sim), dia: diaSP(new Date(o.sim)) }); nNova++; }
+      else if (o && o.cat && !o.sim && DEPOIS.has(colDe(t))) { ent.push({ ids: quem(id, ids, o.cat), dia: diaSP(new Date(o.cat)) }); nNova++; nCat++; }
       continue;
     }
     // reaberta: a entrega nova é a primeira conclusão (se foi dentro do período lido)
     const c1 = l.find((a) => a.tipo === "completed" && a.ms < rs[0].ms);
-    if (c1) { ent.push({ ids, dia: diaSP(new Date(c1.ms)) }); nNova++; } else fora++;
+    if (c1) { ent.push({ ids: quem(id, ids, c1.ms), dia: diaSP(new Date(c1.ms)) }); nNova++; } else fora++;
     const cands = (lista[id] || []).filter((c) => !c.autor || ids.includes(c.autor));
     rs.forEach((r, i) => {
       const fim = rs[i + 1] ? rs[i + 1].ms : Infinity, e = cands.find((c) => !c.int && c.ms > r.ms && c.ms < fim);
-      if (e) { ent.push({ ids, dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; return; }
+      if (e) { ent.push({ ids: e.autor && ids.length > 1 ? [e.autor] : ids, dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; return; }
       // só repasse interno (ex.: "@AlanC glifosato - link"): a entrega conta no fechamento da task, não no comentário
       const ei = cands.find((c) => c.int && c.ms > r.ms && c.ms < fim), cf = ei && l.find((a) => a.tipo === "completed" && a.ms > ei.ms && a.ms < fim);
-      if (cf) { ent.push({ ids, dia: diaSP(new Date(cf.ms)), r: 1 }); nRev++; }
+      if (cf) { ent.push({ ids: ei.autor && ids.length > 1 ? [ei.autor] : ids, dia: diaSP(new Date(cf.ms)), r: 1 }); nRev++; }
     });
     // Diagnóstico: task concluída hoje que não gerou entrega com a data de hoje (para explicar "entreguei e não contou").
     if (fechada && t.completedAt && diaSP(new Date(t.completedAt)) === diaSP(new Date())) {
