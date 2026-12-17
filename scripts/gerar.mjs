@@ -190,7 +190,9 @@ async function main() {
     const rs = l.filter((a) => a.tipo === "reopened");
     if (!rs.length) {
       // nunca reaberta no período
-      if (fechada) { if (t.completedAt) { ent.push({ ids, dia: diaSP(new Date(t.completedAt)) }); nNova++; } }
+      // task de amostra fechada sem PL/simulação/catálogo no período: a entrega é a amostra (já contada acima), fechar não conta de novo (Kitas, 17/12)
+      const soAmostra = !o && (amostras[id] || []).some((c) => !c.autor || ids.includes(c.autor));
+      if (fechada) { if (t.completedAt && !soAmostra) { ent.push({ ids, dia: diaSP(new Date(t.completedAt)) }); nNova++; } }
       else if (o && o.pl && o.sim) { ent.push({ ids, dia: diaSP(new Date(o.sim)) }); nNova++; }
       else if (o && o.cat && !o.sim && DEPOIS.has(colDe(t))) { ent.push({ ids, dia: diaSP(new Date(o.cat)) }); nNova++; nCat++; }
       continue;
