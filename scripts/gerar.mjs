@@ -195,13 +195,19 @@ async function main() {
   const DEPOIS = new Set(["Cliente", "Amostra", "Purchase/Projeto Fechado", "Done"]);
   const colDe = (t) => { const st = (t.workflowStages || []).find((w) => w.workflowId === WORKFLOW) || (t.workflowStages || [])[0]; return (st && STG[st.stageId]) || ""; };
   let nNova = 0, nRev = 0, nCat = 0, fora = 0, nAm = 0;
-  // Task com mais de um responsável (Kitas, 17/12, caso F2H 27096807: "foi só o Victor, não conta a Max"):
-  // a entrega vai para quem postou a evidência (o comentário de responsável mais recente até aquele momento); sem comentário de responsável, vale para todos.
-  const quem = (id, ids, ate) => {
+  // Task com mais de um responsável (Kitas, 17/12): a entrega vai para quem postou evidência (PL, simulação, catálogo ou preço) de `de` até `ate`.
+  // Caso F2H 27096807: só o Victor postou, a Max não leva. Se os dois postaram (ex.: os dois subiram PL e só um a simulação), conta para os dois.
+  // Sem comentário de responsável, vale para todos.
+  const quem = (id, ids, ate, de = 0) => {
     if (ids.length < 2) return ids;
-    const c = (lista[id] || []).filter((x) => x.autor && ids.includes(x.autor) && x.ms <= ate + 6e5).pop();
-    return c ? [c.autor] : ids;
+    const a = new Set((lista[id] || []).filter((x) => x.autor && ids.includes(x.autor) && x.ms > de && x.ms <= ate + 6e5).map((x) => x.autor));
+    return a.size ? ids.filter((i) => a.has(i)) : ids;
   };
+  // PL unificada (Kitas, 17/12, caso PFD Loteamentos): task fechada sem evidência própria só conta se outra task do mesmo cliente tem PL
+  // no período (a PL foi juntada lá). Fechada sem evidência e sem PL do cliente em lugar nenhum não é entrega.
+  const cliDe = (t) => nomeTask(t.name).cli.trim().toLowerCase(), cliPL = new Set();
+  for (const t of [...fe.tasks, ...ab.tasks]) { const o = ev[String(t.id)]; if (o && o.pl) { const c = cliDe(t); if (c) cliPL.add(c); } }
+  let semEv = 0, unif = 0;
   for (const t of [...fe.tasks, ...ab.tasks.filter((x) => !fechadas.has(String(x.id)))]) {
     const id = String(t.id), ids = idsDe(t), fechada = fechadas.has(id), l = hist[id] || [], o = ev[id];
     // AMOSTRA (a: 1): o responsável registrou o código de rastreio da amostra.
@@ -213,7 +219,10 @@ async function main() {
       // nunca reaberta no período
       // task de amostra fechada sem PL/simulação/catálogo no período: a entrega é a amostra (já contada acima), fechar não conta de novo (Kitas, 17/12)
       const soAmostra = !o && temAm;
-      if (fechada) { if (t.completedAt && !soAmostra) { ent.push({ ids: quem(id, ids, Date.parse(t.completedAt)), dia: diaSP(new Date(t.completedAt)) }); nNova++; } }
+      if (fechada) { if (t.completedAt && !soAmostra) {
+        if (!o && evOk && !cliPL.has(cliDe(t))) semEv++;
+        else { if (!o && evOk) unif++; ent.push({ ids: quem(id, ids, Date.parse(t.completedAt)), dia: diaSP(new Date(t.completedAt)) }); nNova++; }
+      } }
       else if (o && o.pl && o.sim) { ent.push({ ids: quem(id, ids, o.sim), dia: diaSP(new Date(o.sim)) }); nNova++; }
       else if (o && o.cat && !o.sim && DEPOIS.has(colDe(t))) { ent.push({ ids: quem(id, ids, o.cat), dia: diaSP(new Date(o.cat)) }); nNova++; nCat++; }
       continue;
@@ -224,7 +233,7 @@ async function main() {
     const cands = (lista[id] || []).filter((c) => !c.autor || ids.includes(c.autor));
     rs.forEach((r, i) => {
       const fim = rs[i + 1] ? rs[i + 1].ms : Infinity, e = cands.find((c) => !c.int && c.ms > r.ms && c.ms < fim);
-      if (e) { ent.push({ ids: e.autor && ids.length > 1 ? [e.autor] : ids, dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; return; }
+      if (e) { ent.push({ ids: quem(id, ids, e.ms, r.ms), dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; return; }
       // só repasse interno (ex.: "@AlanC glifosato - link"): a entrega conta no fechamento da task, não no comentário
       const ei = cands.find((c) => c.int && c.ms > r.ms && c.ms < fim), cf = ei && l.find((a) => a.tipo === "completed" && a.ms > ei.ms && a.ms < fim);
       if (cf) { ent.push({ ids: ei.autor && ids.length > 1 ? [ei.autor] : ids, dia: diaSP(new Date(cf.ms)), r: 1 }); nRev++; }
@@ -262,6 +271,7 @@ async function main() {
   const h = diaSP(hoje), dS = new Date(h + "T12:00:00Z"); dS.setUTCDate(dS.getUTCDate() - ((dS.getUTCDay() + 6) % 7));
   const seg = dS.toISOString().slice(0, 10), m1 = h.slice(0, 8) + "01";
   const tot = (l) => [l.filter((x) => x.dia === h).length, l.filter((x) => x.dia >= seg && x.dia <= h).length, l.filter((x) => x.dia >= m1 && x.dia <= h).length].join(" / ");
+  console.log(`fechadas sem evidência: ${unif} contadas por PL unificada do mesmo cliente, ${semEv} fora das entregas`);
   console.log(`hoje / semana / mês: novas ${tot(ent.filter((x) => !x.r && !x.a))}; review ${tot(ent.filter((x) => x.r))}; amostra ${tot(ent.filter((x) => x.a))}; reabertas ${tot(reab)}`);
 }
 main().catch((e) => { console.error(String(e && e.message || e)); process.exit(1); });
