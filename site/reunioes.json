@@ -1,47 +1,13 @@
 {
- "dia": "2026-12-16",
- "em": "16/12 às 8h05",
+ "dia": "2026-12-17",
+ "em": "17/12 às 8h25",
  "fonte": "Agenda diária · Sourcing & Onboarding",
  "itens": [
-  {
-   "h": "10:00",
-   "tipo": "Onboarding",
-   "cli": "João Adriano dos Santos",
-   "det": "scooters elétricas · Cascavel/PR",
-   "src": "Luiz Felipe",
-   "cs": "Gabrielle Stecca",
-   "com": "Gabrielle Stecca, Gabriel Silva",
-   "obs": ""
-  },
-  {
-   "h": "10:00",
-   "tipo": "Onboarding",
-   "cli": "Prado Construção de Edifícios",
-   "det": "cliente Marcelo Prado",
-   "src": "Victor Farias",
-   "cs": "Alex Assumpção",
-   "com": "Alex Assumpção, Gustavo Merighi",
-   "obs": ""
-  },
-  {
-   "h": "10:00",
-   "tipo": "Onboarding",
-   "cli": "Plasc Embalagens",
-   "det": "Canton Fair + Chinaplas",
-   "src": "Caio Santos",
-   "cs": "Isabelle Mandira",
-   "com": "Alana Dezena, Danilo Andrade, Ana Paula",
-   "obs": ""
-  },
-  {
-   "h": "15:00",
-   "tipo": "Onboarding",
-   "cli": "Minuzzo Advocacia",
-   "det": "Canton Fair · sem produto",
-   "src": "Jorgeha Brito",
-   "cs": "Isabelle Mandira",
-   "com": "Lais Dias, Danilo Andrade, Ana Paula",
-   "obs": ""
-  }
+  {"h": "10:00", "tipo": "Onboarding", "cli": "Anima Soluções em Locação e Engenharia", "det": "Canton Fair · sem produto definido", "src": "Matheus Santos", "cs": "Isabelle Mandira", "com": "Gustavo Merighi, Danilo Andrade, Ana Paula", "obs": ""},
+  {"h": "11:30", "tipo": "Onboarding", "cli": "Galeazzo · Brazil Home Living", "det": "casa e jardim · continuidade de 15/12", "src": "Rhaissa Max", "cs": "Sally Sepulveda", "com": "Melissa Nakajo", "obs": ""},
+  {"h": "14:00", "tipo": "Onboarding", "cli": "Esphera Manutenção e Segurança", "det": "máquinas reparo auto · Canton Fair", "src": "Luiz Felipe", "cs": "Gabrielle Stecca", "com": "Gabriel Silva, Danilo Andrade, Matheus Cruz", "obs": ""},
+  {"h": "16:00", "tipo": "Onboarding", "cli": "Caracol Embarcações", "det": "Canton Fair · sem produto", "src": "Jorgeha Brito", "cs": "Alana Dezena", "com": "Danilo Andrade, Lucas Santana", "obs": ""},
+  {"h": "16:30", "tipo": "Onboarding", "cli": "Viasatdigital Telecom · CLITE", "det": "OLT, ONU, roteadores · Anatel obrigatória", "src": "Filipe Lima", "cs": "Alex Assumpção", "com": "Gustavo Merighi", "obs": ""},
+  {"h": "18:00", "tipo": "Onboarding", "cli": "Casa do Gesso", "det": "drywall, perfis, máquina de perfil", "src": "Victor Farias", "cs": "Lucas Santana", "com": "Alana Dezena", "obs": ""}
  ]
 }
