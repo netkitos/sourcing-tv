@@ -185,13 +185,15 @@ async function main() {
   let nNova = 0, nRev = 0, nCat = 0, fora = 0, nAm = 0;
   for (const t of [...fe.tasks, ...ab.tasks.filter((x) => !fechadas.has(String(x.id)))]) {
     const id = String(t.id), ids = idsDe(t), fechada = fechadas.has(id), l = hist[id] || [], o = ev[id];
-    // AMOSTRA (a: 1): o responsável registrou o código de rastreio da amostra. Uma por dia por task.
-    for (const dia of new Set((amostras[id] || []).filter((c) => !c.autor || ids.includes(c.autor)).map((c) => diaSP(new Date(c.ms))))) { ent.push({ ids, dia, a: 1 }); nAm++; }
+    // AMOSTRA (a: 1): o responsável registrou o código de rastreio da amostra.
+    // Conta no momento em que a task é FECHADA (Kitas, 17/12), uma vez por task; se a task fechada também tem PL/simulação e nunca foi reaberta, vale a entrega nova e a amostra não soma de novo.
     const rs = l.filter((a) => a.tipo === "reopened");
+    const temAm = (amostras[id] || []).some((c) => !c.autor || ids.includes(c.autor));
+    if (temAm && fechada && t.completedAt && (rs.length || !o)) { ent.push({ ids, dia: diaSP(new Date(t.completedAt)), a: 1 }); nAm++; }
     if (!rs.length) {
       // nunca reaberta no período
       // task de amostra fechada sem PL/simulação/catálogo no período: a entrega é a amostra (já contada acima), fechar não conta de novo (Kitas, 17/12)
-      const soAmostra = !o && (amostras[id] || []).some((c) => !c.autor || ids.includes(c.autor));
+      const soAmostra = !o && temAm;
       if (fechada) { if (t.completedAt && !soAmostra) { ent.push({ ids, dia: diaSP(new Date(t.completedAt)) }); nNova++; } }
       else if (o && o.pl && o.sim) { ent.push({ ids, dia: diaSP(new Date(o.sim)) }); nNova++; }
       else if (o && o.cat && !o.sim && DEPOIS.has(colDe(t))) { ent.push({ ids, dia: diaSP(new Date(o.cat)) }); nNova++; nCat++; }
