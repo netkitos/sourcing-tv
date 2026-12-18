@@ -1,13 +1,1 @@
-{
- "dia": "2026-12-17",
- "em": "17/12 às 8h25",
- "fonte": "Agenda diária · Sourcing & Onboarding",
- "itens": [
-  {"h": "10:00", "tipo": "Onboarding", "cli": "Anima Soluções em Locação e Engenharia", "det": "Canton Fair · sem produto definido", "src": "Matheus Santos", "cs": "Isabelle Mandira", "com": "Gustavo Merighi, Danilo Andrade, Ana Paula", "obs": ""},
-  {"h": "11:30", "tipo": "Onboarding", "cli": "Galeazzo · Brazil Home Living", "det": "casa e jardim · continuidade de 15/12", "src": "Rhaissa Max", "cs": "Sally Sepulveda", "com": "Melissa Nakajo", "obs": ""},
-  {"h": "14:00", "tipo": "Onboarding", "cli": "Esphera Manutenção e Segurança", "det": "máquinas reparo auto · Canton Fair", "src": "Luiz Felipe", "cs": "Gabrielle Stecca", "com": "Gabriel Silva, Danilo Andrade, Matheus Cruz", "obs": ""},
-  {"h": "16:00", "tipo": "Onboarding", "cli": "Caracol Embarcações", "det": "Canton Fair · sem produto", "src": "Jorgeha Brito", "cs": "Alana Dezena", "com": "Danilo Andrade, Lucas Santana", "obs": ""},
-  {"h": "16:30", "tipo": "Onboarding", "cli": "Viasatdigital Telecom · CLITE", "det": "OLT, ONU, roteadores · Anatel obrigatória", "src": "Filipe Lima", "cs": "Alex Assumpção", "com": "Gustavo Merighi", "obs": ""},
-  {"h": "18:00", "tipo": "Onboarding", "cli": "Casa do Gesso", "det": "drywall, perfis, máquina de perfil", "src": "Victor Farias", "cs": "Lucas Santana", "com": "Alana Dezena", "obs": ""}
- ]
-}
+{"dia": "2026-12-18", "em": "18/12 às 8h30", "fonte": "Agenda diária · Sourcing & Onboarding", "itens": [{"h": "11:00", "tipo": "Sourcing Call", "cli": "AT Serviços Médicos", "det": "grupo de sócios · produto a definir: scooters, peças, utilidades", "src": "Caio Santos", "cs": "Lais Ferreira", "com": "Lais Ferreira", "obs": ""}, {"h": "14:00", "tipo": "Onboarding", "cli": "Shawarma Food", "det": "China Link 360", "src": "Cesar da Silva", "cs": "Gabrielle Stecca", "com": "Victória Danuta", "obs": ""}, {"h": "14:00", "tipo": "Onboarding", "cli": "Leaderfit", "det": "equipamentos CrossFit/Hyrox · China Link 360", "src": "Jorgeha Brito", "cs": "Raquel Rezende", "com": "Marcelo dos Santos", "obs": ""}, {"h": "15:00", "tipo": "Onboarding", "cli": "Rangel Donizeti Graçadio", "det": "limpeza + utensílios de cozinha · Canton Fair", "src": "Emanuela Santos", "cs": "Isabelle Mandira", "com": "Luiz Zuntini", "obs": ""}, {"h": "15:30", "tipo": "Onboarding", "cli": "LL Crescer Transportes", "det": "China Link 360", "src": "Lucas Miguel", "cs": "Lucas Santana", "com": "Antonio Pereira", "obs": ""}, {"h": "15:30", "tipo": "Onboarding", "cli": "M R S P Carvalho Galego Atacado", "det": "vestuário · China Link Go", "src": "Matheus Santos", "cs": "Alex Assumpção", "com": "Marcelo dos Santos", "obs": ""}]}
