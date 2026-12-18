@@ -232,7 +232,10 @@ async function main() {
     if (c1) { ent.push({ ids: quem(id, ids, c1.ms), dia: diaSP(new Date(c1.ms)) }); nNova++; } else fora++;
     const cands = (lista[id] || []).filter((c) => !c.autor || ids.includes(c.autor));
     rs.forEach((r, i) => {
-      const fim = rs[i + 1] ? rs[i + 1].ms : Infinity, e = cands.find((c) => !c.int && c.ms > r.ms && c.ms < fim);
+      // Caso Athletico 26348406 (Kitas, 18/12): se depois da reabertura houve PL ou simulação (link), a entrega é nesse comentário;
+      // uma resposta que só cita "preço"/"usd"/catálogo (ex.: explicação ao comercial na véspera) só vale quando não há link no ciclo.
+      const fim = rs[i + 1] ? rs[i + 1].ms : Infinity, noCiclo = (c) => !c.int && c.ms > r.ms && c.ms < fim;
+      const e = cands.find((c) => noCiclo(c) && (c.k === "sim" || c.k === "pl")) || cands.find(noCiclo);
       if (e) { ent.push({ ids: quem(id, ids, e.ms, r.ms), dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; return; }
       // só repasse interno (ex.: "@AlanC glifosato - link"): a entrega conta no fechamento da task, não no comentário
       const ei = cands.find((c) => c.int && c.ms > r.ms && c.ms < fim), cf = ei && l.find((a) => a.tipo === "completed" && a.ms > ei.ms && a.ms < fim);
