@@ -79,7 +79,9 @@ async function evidencias(desde) {
   // Entrega parcial (Kitas, 17/12): comentário com a palavra "parcial" (ex.: "segue PL parcial") não vale como evidência; ainda falta entregar.
   const parciais = new Set();
   let internos = 0;
-  for (const [termo, k] of [["parcial", "parcial"], ["app/tasks/", "sim"], ["sharepoint", "pl"], ["catalogo", "cat"], ["usd", "pr"], ["preço", "pr"], ["rastreio", "am"]]) {
+  // Diretriz inicial (Kitas, 22/12, caso SCITEC 27158369): o comentário "Assign & Diretriz Inicial" da gestão, na abertura da task, cita
+  // SharePoint, catálogo e links de outras tasks; é orientação, não entrega. Fica de fora do mesmo jeito que o parcial.
+  for (const [termo, k] of [["parcial", "parcial"], ["diretriz inicial", "parcial"], ["app/tasks/", "sim"], ["sharepoint", "pl"], ["catalogo", "cat"], ["usd", "pr"], ["preço", "pr"], ["rastreio", "am"]]) {
     let n = 0;
     for (let page = 1; page <= 8; page++) {
       const j = await pagina("/projects/api/v3/comments.json", { searchTerm: termo, updatedAfter: desde + "T00:00:00Z", pageSize: 500, page });
