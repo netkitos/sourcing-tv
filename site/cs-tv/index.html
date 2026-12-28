@@ -71,7 +71,7 @@ function falta(){if(!NATAL)return"";const h=dS(new Date()),a=Number(h.slice(0,4)
  el.innerHTML=x;
  const F=ANOV?["Feliz Ano Novo, CS! Boas reuniões!","Que a virada traga clientes felizes!","Um brinde ao time do CS!"]:["Ho ho ho! Boas reuniões, CS!","Ho ho ho! Cliente bem atendido ganha presente!","Ho ho ho! Passando para desejar um ótimo dia!"];let n=0;
  const passa=()=>{el.querySelectorAll(".treno").forEach(e=>e.remove());el.insertAdjacentHTML("beforeend",`<div class="treno"><span>${F[n++%F.length]}</span>${ANOV?"✨🎆🥂🎇✨":"🦌🦌🦌🛷🎅"}</div>`);setTimeout(()=>el.querySelectorAll(".treno").forEach(e=>e.remove()),11500)};
- setTimeout(passa,15000);setInterval(passa,300000)})();
+ /* Kitas, 28/12: animações canceladas; para religar, VISITAS=true */const VISITAS=false;if(VISITAS){setTimeout(passa,15000);setInterval(passa,300000)}})();
 async function le(){
  try{const r=await fetch("../reunioes.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("sem agenda");R=await r.json();ERRO=""}catch(e){if(!R)ERRO="Não consegui ler a agenda."}
  // página nova publicada: recarrega sozinha (mesmo esquema da TV)
