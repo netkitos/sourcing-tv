@@ -172,7 +172,7 @@ async function main() {
     if (!col) semColuna++;
     const n = nomeTask(t.name);
     // Só o que a TV mostra vai para o arquivo público.
-    return { cli: n.cli, prod: n.prod, col, ids: idsDe(t), prazo: data(t.dueDate), rb: t.status === "reopened" ? 1 : 0 };
+    return { cli: n.cli, prod: n.prod, col, ids: idsDe(t), prazo: data(t.dueDate), rb: t.status === "reopened" ? 1 : 0, up: Date.parse(t.updatedAt) || 0 };
   }).filter((t) => t.col && t.col !== "Done");
 
   // Histórico de conclusões e reaberturas, e evidências (comentários com PL, simulação, catálogo ou preço).
@@ -197,6 +197,9 @@ async function main() {
   const DEPOIS = new Set(["Cliente", "Amostra", "Purchase/Projeto Fechado", "Done"]);
   const colDe = (t) => { const st = (t.workflowStages || []).find((w) => w.workflowId === WORKFLOW) || (t.workflowStages || [])[0]; return (st && STG[st.stageId]) || ""; };
   let nNova = 0, nRev = 0, nCat = 0, fora = 0, nAm = 0;
+  // fp (28/12): entrega nova saiu fora do prazo da task? 1 = depois do prazo, 0 = no prazo; task sem prazo fica sem o campo.
+  const fpDe = (t, dia) => { const p = data(t.dueDate); return p ? { fp: dia > p ? 1 : 0 } : {}; };
+  const nova = (t, ids, ms) => { const dia = diaSP(new Date(ms)); return { ids, dia, ...fpDe(t, dia) }; };
   // Task com mais de um responsável (Kitas, 17/12): a entrega vai para quem postou evidência (PL, simulação, catálogo ou preço) de `de` até `ate`.
   // Caso F2H 27096807: só o Victor postou, a Max não leva. Se os dois postaram (ex.: os dois subiram PL e só um a simulação), conta para os dois.
   // Sem comentário de responsável, vale para todos.
@@ -223,15 +226,15 @@ async function main() {
       const soAmostra = !o && temAm;
       if (fechada) { if (t.completedAt && !soAmostra) {
         if (!o && evOk && !cliPL.has(cliDe(t))) semEv++;
-        else { if (!o && evOk) unif++; ent.push({ ids: quem(id, ids, Date.parse(t.completedAt)), dia: diaSP(new Date(t.completedAt)) }); nNova++; }
+        else { if (!o && evOk) unif++; ent.push(nova(t, quem(id, ids, Date.parse(t.completedAt)), t.completedAt)); nNova++; }
       } }
-      else if (o && o.pl && o.sim) { ent.push({ ids: quem(id, ids, o.sim), dia: diaSP(new Date(o.sim)) }); nNova++; }
-      else if (o && o.cat && !o.sim && DEPOIS.has(colDe(t))) { ent.push({ ids: quem(id, ids, o.cat), dia: diaSP(new Date(o.cat)) }); nNova++; nCat++; }
+      else if (o && o.pl && o.sim) { ent.push(nova(t, quem(id, ids, o.sim), o.sim)); nNova++; }
+      else if (o && o.cat && !o.sim && DEPOIS.has(colDe(t))) { ent.push(nova(t, quem(id, ids, o.cat), o.cat)); nNova++; nCat++; }
       continue;
     }
     // reaberta: a entrega nova é a primeira conclusão (se foi dentro do período lido)
     const c1 = l.find((a) => a.tipo === "completed" && a.ms < rs[0].ms);
-    if (c1) { ent.push({ ids: quem(id, ids, c1.ms), dia: diaSP(new Date(c1.ms)) }); nNova++; } else fora++;
+    if (c1) { ent.push(nova(t, quem(id, ids, c1.ms), c1.ms)); nNova++; } else fora++;
     const cands = (lista[id] || []).filter((c) => !c.autor || ids.includes(c.autor));
     rs.forEach((r, i) => {
       // Caso Athletico 26348406 (Kitas, 18/12): se depois da reabertura houve PL ou simulação (link), a entrega é nesse comentário;
@@ -277,6 +280,7 @@ async function main() {
   const seg = dS.toISOString().slice(0, 10), m1 = h.slice(0, 8) + "01";
   const tot = (l) => [l.filter((x) => x.dia === h).length, l.filter((x) => x.dia >= seg && x.dia <= h).length, l.filter((x) => x.dia >= m1 && x.dia <= h).length].join(" / ");
   console.log(`fechadas sem evidência: ${unif} contadas por PL unificada do mesmo cliente, ${semEv} fora das entregas`);
+  { const nv = ent.filter((e) => e.fp !== undefined); console.log(`no prazo: ${nv.filter((e) => !e.fp).length} de ${nv.length} entregas novas com prazo; tasks com última alteração lida: ${tasks.filter((t) => t.up).length} de ${tasks.length}`); }
   console.log(`hoje / semana / mês: novas ${tot(ent.filter((x) => !x.r && !x.a))}; review ${tot(ent.filter((x) => x.r))}; amostra ${tot(ent.filter((x) => x.a))}; reabertas ${tot(reab)}`);
 }
 main().catch((e) => { console.error(String(e && e.message || e)); process.exit(1); });
