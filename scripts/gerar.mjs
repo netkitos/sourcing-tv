@@ -14,7 +14,7 @@ async function pagina(caminho, params) {
   if (process.env.TW_MOCK) {
     const m = JSON.parse(await readFile(process.env.TW_MOCK, "utf8"));
     if (caminho.includes("latestactivity")) return { activities: m.atividades || [] };
-    if (caminho.includes("comments")) return { comments: (m.comentarios || []).filter((c) => String(c.body || "").includes(params.searchTerm)) };
+    if (caminho.includes("comments")) return { comments: (m.comentarios || []).filter((c) => !params.searchTerm || String(c.body || "").includes(params.searchTerm)) };
     if (caminho.includes("people")) return { people: m.pessoas || [] };
     return params.completedOnly ? m.concluidas : m.abertas;
   }
@@ -119,6 +119,42 @@ async function evidencias(desde) {
   return { m, lista, amostras };
 }
 
+// Todos os comentários das tasks do projeto desde o mês anterior, para saber o MOTIVO de cada reabertura (Kitas, 28/12).
+// Devolve { idDaTask: [{ ms, autor, causa, agr }] }: causa = letras da "Causa X" do registro de reabertura da gestão (POP-SRC-005);
+// agr = comentário curto só de agradecimento. O texto dos comentários não sai daqui (não vai para a página pública).
+const SOURCING = new Set(["275662", "276146", "276022", "276050", "276078", "275505", "276026", "276145", "276021", "276148", "274267", "275510", "258350", "274566", "271196", "275222"]);
+async function comentarios(desde) {
+  const m = {}, de = Date.parse(desde + "T00:00:00Z") || 0, vistos = new Set();
+  let n = 0, reg = 0;
+  for (let page = 1; page <= 60; page++) {
+    const j = await pagina("/projects/api/v3/comments.json", { updatedAfter: desde + "T00:00:00Z", pageSize: 500, page });
+    const cs = j.comments || [];
+    for (const c of cs) {
+      const tipo = (c.object && c.object.type) || c.objectType, id = (c.object && c.object.id) || c.objectId;
+      const proj = (c.project && c.project.id) || c.projectId;
+      if ((tipo !== "tasks" && tipo !== "task") || !id || vistos.has(c.id)) continue;
+      if (proj != null && Number(proj) !== PROJETO) continue;
+      vistos.add(c.id);
+      const ms = Date.parse(c.postedDateTime || c.postedAt || c.createdAt || c.dateCreated || "") || 0;
+      if (ms < de) continue;
+      const pb = c.postedBy != null ? c.postedBy : c.postedByUserId != null ? c.postedByUserId : c.userId;
+      const autor = pb && typeof pb === "object" ? String(pb.id || "") : pb != null ? String(pb) : "";
+      const txt = String(c.body || ""), o = { ms, autor };
+      const cm = /POP-SRC-005/i.test(txt) && txt.match(/Causa\s+([A-E](?:\s*(?:\/|\se\s|\sou\s)\s*[A-E](?![A-Za-zÀ-ú]))*)(?![A-Za-zÀ-ú])/);
+      if (cm) { o.causa = cm[1].replace(/[^A-E]/g, ""); reg++; }
+      const limpo = txt.replace(/@[\wà-úÀ-Ú.]+/g, "").replace(/\s+/g, " ").trim();
+      if (limpo.length < 60 && /obrigad|valeu|agrade|perfeito|show|top\b/i.test(limpo) && !limpo.includes("?")) o.agr = 1;
+      (m[String(id)] || (m[String(id)] = [])).push(o);
+      n++;
+    }
+    if (!cs.length || !(j.meta && j.meta.page && j.meta.page.hasMore) || process.env.TW_MOCK) break;
+  }
+  for (const l of Object.values(m)) l.sort((a, b) => a.ms - b.ms);
+  console.log(`comentários lidos para o motivo da reabertura: ${n} em ${Object.keys(m).length} tasks; registros de reabertura com causa: ${reg}`);
+  if (!n) throw new Error("nenhum comentário lido");
+  return m;
+}
+
 // Histórico de conclusões e reaberturas das tasks do projeto (atividades), desde o mês anterior.
 // Devolve { idDaTask: [{ tipo: "completed" | "reopened", ms }] } em ordem de data.
 async function historico(desde) {
@@ -181,6 +217,9 @@ async function main() {
   catch (e) { rbOk = false; console.log(`AVISO: não li as atividades (${e.message}); sem reabertas nem entregas review.`); }
   try { ({ m: ev, lista, amostras } = await evidencias(desde)); }
   catch (e) { evOk = false; console.log(`AVISO: não li os comentários (${e.message}); entregas contam só as tasks concluídas.`); }
+  let coms = null;
+  try { coms = await comentarios(desde); }
+  catch (e) { console.log(`AVISO: não li os comentários para o motivo da reabertura (${e.message}); review conta pela regra antiga.`); }
 
   const reab = [], porId = new Map([...ab.tasks, ...fe.tasks].map((t) => [String(t.id), t]));
   for (const [id, l] of Object.entries(hist)) {
@@ -197,6 +236,25 @@ async function main() {
   const DEPOIS = new Set(["Cliente", "Amostra", "Purchase/Projeto Fechado", "Done"]);
   const colDe = (t) => { const st = (t.workflowStages || []).find((w) => w.workflowId === WORKFLOW) || (t.workflowStages || [])[0]; return (st && STG[st.stageId]) || ""; };
   let nNova = 0, nRev = 0, nCat = 0, fora = 0, nAm = 0;
+  // MOTIVO DA REABERTURA (Kitas, 28/12). Conta como review: alteração de preço (causa C), especificação/produto que ainda não
+  // tinha sido informado (A) e erro na entrega (D). Não conta: novo fornecedor (B: quem entregou já cotou com pelo menos 3),
+  // dúvida sobre o que já tinha sido passado (E), reabertura só para agradecer ou sem pedido do comercial.
+  // A causa vem do registro de reabertura que a gestão escreve na task (POP-SRC-005, "Causa X"). Sem registro, vale ter
+  // um pedido de alguém de fora do sourcing entre a reabertura e a resposta. Continuidade (a 1ª entrega foi só catálogo e a
+  // resposta traz a primeira PL/simulação) é trabalho novo: conta como entrega NOVA, não como review.
+  const CONTA = new Set(["A", "C", "D"]), mot = { A: 0, B: 0, C: 0, D: 0, E: 0, semRegistro: 0, semPedido: 0, continuidade: 0 };
+  const motivo = (id, r, fim, ate) => {
+    if (!coms) return true;
+    const cs = (coms[id] || []), reg = cs.filter((c) => c.causa && c.ms > r.ms - 6e5 && c.ms < fim);
+    if (reg.length) {
+      const letras = [...new Set(reg[reg.length - 1].causa.split(""))], ok = letras.some((x) => CONTA.has(x));
+      for (const x of letras) mot[x]++;
+      return ok;
+    }
+    const pedido = cs.some((c) => c.ms > r.ms - 18e5 && c.ms < ate && c.autor && !SOURCING.has(c.autor) && !c.agr);
+    if (pedido) mot.semRegistro++; else mot.semPedido++;
+    return pedido;
+  };
   // fp (28/12): entrega nova saiu fora do prazo da task? 1 = depois do prazo, 0 = no prazo; task sem prazo fica sem o campo.
   const fpDe = (t, dia) => { const p = data(t.dueDate); return p ? { fp: dia > p ? 1 : 0 } : {}; };
   const nova = (t, ids, ms) => { const dia = diaSP(new Date(ms)); return { ids, dia, ...fpDe(t, dia) }; };
@@ -241,10 +299,18 @@ async function main() {
       // uma resposta que só cita "preço"/"usd"/catálogo (ex.: explicação ao comercial na véspera) só vale quando não há link no ciclo.
       const fim = rs[i + 1] ? rs[i + 1].ms : Infinity, noCiclo = (c) => !c.int && c.ms > r.ms && c.ms < fim;
       const e = cands.find((c) => noCiclo(c) && (c.k === "sim" || c.k === "pl")) || cands.find(noCiclo);
-      if (e) { ent.push({ ids: quem(id, ids, e.ms, r.ms), dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; return; }
+      if (e) {
+        // continuidade: antes desta reabertura só havia catálogo e agora veio a primeira PL/simulação
+        const antes = (lista[id] || []).filter((c) => !c.int && c.ms < r.ms);
+        if (coms && (e.k === "sim" || e.k === "pl") && antes.some((c) => c.k === "cat") && !antes.some((c) => c.k === "sim" || c.k === "pl")) {
+          ent.push(nova(t, quem(id, ids, e.ms, r.ms), e.ms)); nNova++; mot.continuidade++; return;
+        }
+        if (motivo(id, r, fim, e.ms)) { ent.push({ ids: quem(id, ids, e.ms, r.ms), dia: diaSP(new Date(e.ms)), r: 1 }); nRev++; }
+        return;
+      }
       // só repasse interno (ex.: "@AlanC glifosato - link"): a entrega conta no fechamento da task, não no comentário
       const ei = cands.find((c) => c.int && c.ms > r.ms && c.ms < fim), cf = ei && l.find((a) => a.tipo === "completed" && a.ms > ei.ms && a.ms < fim);
-      if (cf) { ent.push({ ids: ei.autor && ids.length > 1 ? [ei.autor] : ids, dia: diaSP(new Date(cf.ms)), r: 1 }); nRev++; }
+      if (cf && motivo(id, r, fim, cf.ms)) { ent.push({ ids: ei.autor && ids.length > 1 ? [ei.autor] : ids, dia: diaSP(new Date(cf.ms)), r: 1 }); nRev++; }
     });
     // Diagnóstico: task concluída hoje que não gerou entrega com a data de hoje (para explicar "entreguei e não contou").
     if (fechada && t.completedAt && diaSP(new Date(t.completedAt)) === diaSP(new Date())) {
@@ -279,6 +345,7 @@ async function main() {
   const h = diaSP(hoje), dS = new Date(h + "T12:00:00Z"); dS.setUTCDate(dS.getUTCDate() - ((dS.getUTCDay() + 6) % 7));
   const seg = dS.toISOString().slice(0, 10), m1 = h.slice(0, 8) + "01";
   const tot = (l) => [l.filter((x) => x.dia === h).length, l.filter((x) => x.dia >= seg && x.dia <= h).length, l.filter((x) => x.dia >= m1 && x.dia <= h).length].join(" / ");
+  console.log(`motivo das reaberturas respondidas: causa A ${mot.A}, B ${mot.B}, C ${mot.C}, D ${mot.D}, E ${mot.E}; sem registro mas com pedido de fora do sourcing ${mot.semRegistro}; sem pedido ${mot.semPedido} (fora); continuidade após catálogo ${mot.continuidade} (viraram entrega nova)${coms ? "" : " | REGRA ANTIGA: comentários não lidos"}`);
   console.log(`fechadas sem evidência: ${unif} contadas por PL unificada do mesmo cliente, ${semEv} fora das entregas`);
   { const nv = ent.filter((e) => e.fp !== undefined); console.log(`no prazo: ${nv.filter((e) => !e.fp).length} de ${nv.length} entregas novas com prazo; tasks com última alteração lida: ${tasks.filter((t) => t.up).length} de ${tasks.length}`); }
   console.log(`hoje / semana / mês: novas ${tot(ent.filter((x) => !x.r && !x.a))}; review ${tot(ent.filter((x) => x.r))}; amostra ${tot(ent.filter((x) => x.a))}; reabertas ${tot(reab)}`);
