@@ -78,7 +78,8 @@ body.natal .tv{padding-top:1.9em}.gorro{font-style:normal;margin-left:.25em}
 #natal .festa{position:absolute;left:50%;top:13vh;width:max-content;max-width:92vw;text-align:center;font:800 4.4vh/1.15 Montserrat,system-ui,sans-serif;background:linear-gradient(#e03347,#a4161a);color:#fff;padding:.55em 1.4em;border-radius:99em;border:.12em solid #ffd166;box-shadow:0 .3em 1.4em rgba(0,0,0,.55);animation:festa 6.2s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes festa{0%{transform:translate(-50%,-320%);opacity:0}9%{transform:translate(-50%,0) rotate(-2deg);opacity:1}14%{transform:translate(-50%,0) rotate(2deg)}19%{transform:translate(-50%,0) rotate(0)}90%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-80%);opacity:0}}
 .zoa.lz{animation:none;text-shadow:none;color:#fff}.zoa.lz b{font-weight:400;color:var(--c);text-shadow:0 0 .5em var(--c);animation:lzp .9s ease-in-out var(--d) infinite alternate}@keyframes lzp{from{opacity:.35;text-shadow:none}to{opacity:1}}
-.zoa.gl{color:#bfe6ff;text-shadow:0 0 .5em #5aa9ff;animation:treme .12s linear infinite alternate}.zoa.gl u{color:#e8f6ff;text-shadow:none}@keyframes treme{from{transform:translateX(-.04em)}to{transform:translateX(.04em)}}
+.zoa.gl{color:#bfe6ff;text-shadow:0 0 .5em #5aa9ff;animation:treme .12s linear infinite alternate}.zoa.gl u{color:#e8f6ff;text-shadow:none}.zoa.br{color:#fff;text-shadow:0 0 .5em #fff}.zoa.br u{color:#e8f6ff;text-shadow:none}
+body.ano #natal .fl{color:#ffd166;text-shadow:0 0 .6vh rgba(255,196,60,.9)}body.ano #natal .fl:nth-child(3n){color:#fff}body.ano #natal .luz{border-top-color:#5a4a1f}body.ano #natal .vinh:not(.b):not(.o):not(.d):not(.g){background:radial-gradient(ellipse at center,rgba(150,110,20,.9),rgba(6,10,26,.94) 70%)}@keyframes treme{from{transform:translateX(-.04em)}to{transform:translateX(.04em)}}
 .zoa.ch{color:#e9b98a;text-shadow:.06em .06em 0 #5b2d0e}.zoa.ch u{color:#ffd9b0;text-shadow:none}
 #natal .lista{animation-delay:0s;animation-duration:7.2s}#natal .flash{position:absolute;inset:0;background:#fff;animation:flash .7s ease-out both}@keyframes flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
 #natal .lista.polar{transform:translate(-50%,-50%) rotate(-3deg);border:.5em solid #fff;border-bottom-width:1.6em;background:#fff8e6}#natal .lista.polar span{display:block;line-height:1.5;margin:.4em 0}
@@ -130,16 +131,32 @@ const CENAS=[
  {k:"pan",e:"🤶",f:"Pergunta séria: panetone ou chocotone?",v:["🍞","A polêmica do Natal vem aí…","o"]},
  {k:"foto",e:"📸",f:"Foto de Natal do time! Digam xis!",v:["📸","Arrumem o cabelo…","d"]},
  {k:"conta",e:"🧝‍♀️",f:"Duendes na contagem regressiva!",v:["⏳","Quanto falta mesmo?","g"]}];
+/* Ano Novo (Kitas, 28/12: "atualiza o board agora para o ano novo, natal passou"): de 26/12 a 06/01 o clima e as cenas viram de virada; o Natal volta sozinho em dezembro */
+const ANOV=(()=>{const h=new Date(),m=h.getMonth(),d=h.getDate();return(m===11&&d>25)||(m===0&&d<=6)})(),VIR=new Date().getFullYear()+(new Date().getMonth()===11?1:0);
+const RESOL=["Zerar as atrasadas antes do café","Responder o comercial antes da segunda pergunta","Fechar a task no mesmo dia da entrega","Achar o fornecedor perfeito de primeira","Nunca deixar PL sem simulação","Beber mais água entre uma cotação e outra","Negociar o MOQ sorrindo","Chegar na Canton Fair com a mala leve"];
+if(ANOV)CENAS.splice(0,CENAS.length,
+ {k:"fogos",e:"🎆",f:"Queima de fogos do sourcing! Olha o time brilhando!",v:["🎇","Acenderam o pavio…","d"]},
+ {k:"branco",e:"🥂",f:"Todo mundo de branco para a virada!",v:["🤍","Separa a roupa branca…","b"]},
+ {k:"resol",e:"📝",f:"Resolução de ano novo valendo!",v:["📝","Promessas para "+VIR+"…",""]},
+ {k:"ondas",e:"🌊",f:"Sete ondinhas para dar sorte ao time!",v:["🌊","A maré da virada subiu…","b"]},
+ {k:"vir",e:"🍾",f:"Pergunta séria: virada na praia ou no sofá?",v:["🏖️","A polêmica da virada vem aí…","o"]},
+ {k:"foto",e:"📸",f:"Foto da virada do time! Digam xis!",v:["📸","Arrumem o cabelo…","d"]},
+ ...(new Date().getMonth()===11?[{k:"conta",e:"⏳",f:"Contagem regressiva para "+VIR+"!",v:["⏳","Quanto falta mesmo?","g"]}]:[]));
 const RENAS=["Rodolfo","Corredora","Dançarina","Empinadora","Raposa","Cometa","Cupido","Trovão","Relâmpago"],LZC=["#ff4d4f","#ffd166","#2fd39a","#5aa9ff","#ff8a3d"];
 const nomeZ=id=>{const z=ZOA[id],n=esc(nomeP(id));if(!z)return n;const m=(c,i,t,u)=>`<mark class="zoa${c}"><i>${i}</i>${t}${u?` <u>${esc(u)}</u>`:""}</mark>`;
  if(z.k==="rena")return m("","🦌",n,"rena "+z.v);
- if(z.k==="luz")return m(" lz","💡",[...nomeP(id)].map((c,i)=>`<b style="--c:${LZC[i%5]};--d:${(i%5)*.18}s">${esc(c)}</b>`).join(""));
+ if(z.k==="luz"||z.k==="fogos")return m(" lz",z.k==="luz"?"💡":"🎆",[...nomeP(id)].map((c,i)=>`<b style="--c:${LZC[i%5]};--d:${(i%5)*.18}s">${esc(c)}</b>`).join(""));
  if(z.k==="gelo")return m(" gl","🧊",n,"congelou!");
  if(z.k==="sol")return m("","☀️",n,"descongelou");
  if(z.k==="tira")return m("","🎁",n,"tirou alguém…");
  if(z.k==="tirado")return m("","🎉",n,"foi o sorteado!");
  if(z.k==="pan")return m(z.v?" ch":"",z.v?"🍫":"🍞",n,z.v?"time chocotone":"time panetone");
- if(z.k==="foto")return m("","🎅",n,"xis!");
+ if(z.k==="branco")return m(" br","🤍",n,"de branco");
+ if(z.k==="resol")return m("","📝",n,"prometeu!");
+ if(z.k==="ondas")return m(" gl","🌊",n,"pulando as 7");
+ if(z.k==="sorte")return m("","🍀",n,"sorte garantida");
+ if(z.k==="vir")return m(z.v?" ch":"",z.v?"🛋️":"🏖️",n,z.v?"time sofá":"time praia");
+ if(z.k==="foto")return m("",ANOV?"🥳":"🎅",n,"xis!");
  return n};
 /* som de Natal quando as entregas de hoje sobem (o navegador só toca depois de um clique no botão) */
 let SOMc=null,SOMm={};
@@ -151,12 +168,12 @@ function somBt(){const el=document.getElementById("natal");if(!el)return;let b=e
   if(somLS("tvsom")==="1")try{SOMc=new (window.AudioContext||window.webkitAudioContext)();SOMc.onstatechange=somBt}catch(e){}}
  const on=somOn();b.textContent=on?"🔔 Som ligado":"🔕 Ativar som";b.classList.toggle("on",on)}
 function sino(){if(!somOn())return;const c=SOMc;let t=c.currentTime+.05;
- [[659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1],[587,1],[659,3]].forEach(([f,d])=>{[1,2.76,5.4].forEach((h,j)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f*h;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime([.2,.07,.025][j],t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+[1,.5,.25][j]);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1.1)});t+=d*.19})}
+ (ANOV?[[523,1],[659,1],[784,1],[1047,2],[784,1],[1047,4]]:[[659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1],[587,1],[659,3]]).forEach(([f,d])=>{[1,2.76,5.4].forEach((h,j)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f*h;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime([.2,.07,.025][j],t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+[1,.5,.25][j]);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1.1)});t+=d*.19})}
 let FESTAf=[],FESTAt=0;
 /* uma faixa por pessoa, uma de cada vez: só quem acabou de entregar */
 function festa(txt){FESTAf.push(txt);if(!FESTAt)festaProx()}
 function festaProx(){const el=document.getElementById("natal");if(el)el.querySelectorAll(".festa").forEach(x=>x.remove());const t=FESTAf.shift();if(!t||!el){FESTAt=0;FESTAf=[];return}
- sino();el.insertAdjacentHTML("beforeend",`<div class="festa">🔔 ${esc(t)} 🎁</div>`);FESTAt=setTimeout(festaProx,6400)}
+ sino();el.insertAdjacentHTML("beforeend",`<div class="festa">${ANOV?"🎉":"🔔"} ${esc(t)} ${ANOV?"🥂":"🎁"}</div>`);FESTAt=setTimeout(festaProx,6400)}
 /* l = entregas de hoje; compara a contagem por pessoa com a última vista para dizer quem entregou */
 function somEnt(n,l){somBt();if(typeof n!=="number")return n;const d=new Date().toDateString(),ad=somLS("tvsomd"),a=somLS("tvsomn"),c={};(l||[]).forEach(t=>(t.ids||[]).forEach(i=>{c[i]=(c[i]||0)+1}));
  let v=null;try{v=JSON.parse(somLS("tvsomq")||"null")}catch(e){}
@@ -187,16 +204,22 @@ function noel2(){const el=document.getElementById("natal");if(!el||!document.bod
   T0(1800,()=>{ZOA={[p[0]]:{k:"tira"}};poe(cart("🥁 ???"))});T0(6200,()=>{ZOA={[p[0]]:{k:"tira"},[p[1]]:{k:"tirado"}};el.querySelectorAll(".lista").forEach(x=>x.remove());poe(cart(esc(nomeP(p[1]))+"! 🎉"));chuva(["🎁","🎉","✨"],14)})}
  else if(k==="pan"){const t=emb(ids.map((_,i)=>i%2)),ch=t.filter(Boolean).length,pa=t.length-ch;T0(2200,()=>todos((id,i)=>({k,v:t[i]})));
   T0(6500,()=>poe(`<div class="lista"><b>Placar do time</b><span>Panetone ou chocotone?</span><p>🍞 Panetone <u>${pa}</u></p><p>🍫 Chocotone <u>${ch}</u></p><em>${pa===ch?"Empate. A ceia vai ter os dois!":ch>pa?"Chocotone levou. Uva-passa chora.":"Panetone raiz venceu!"}</em></div>`))}
- else if(k==="foto"){T0(2200,()=>todos(()=>({k})));T0(4300,()=>poe(`<div class="flash"></div>`));T0(4900,()=>{chuva(["✨","⭐","🎄"],14);poe(`<div class="lista polar"><b>📸 Sourcing · Natal ${new Date().getFullYear()}</b><span>${ids.map(i=>esc(nomeP(i))).join(" · ")}</span><em>Ficou linda. Vai pro mural!</em></div>`)})}
+ else if(k==="fogos"){chuva(["🎆","🎇","✨"],18);T0(2000,()=>todos(()=>({k})))}
+ else if(k==="branco"){chuva(["🤍","✨","🥂"],14);T0(2200,()=>todos(()=>({k})))}
+ else if(k==="resol"){const p=vez("tvvit",ids,1),r=RESOL[Math.floor(Math.random()*RESOL.length)];T0(1800,()=>{ZOA={[p[0]]:{k}};poe(`<div class="lista"><b>📝 Resolução de ${VIR}</b><span>${esc(nomeP(p[0]))} promete:</span><p>${r}</p><em>Anotado. Em dezembro a gente cobra!</em></div>`)});T0(7000,()=>chuva(["✨","🎉","🥂"],12))}
+ else if(k==="ondas"){chuva(["🌊","💧","🌊"],16);T0(2200,()=>todos(()=>({k})));T0(8000,()=>todos(()=>({k:"sorte"})))}
+ else if(k==="vir"){const t=emb(ids.map((_,i)=>i%2)),so=t.filter(Boolean).length,pr=t.length-so;T0(2200,()=>todos((id,i)=>({k,v:t[i]})));
+  T0(6500,()=>poe(`<div class="lista"><b>Placar do time</b><span>Virada na praia ou no sofá?</span><p>🏖️ Praia <u>${pr}</u></p><p>🛋️ Sofá <u>${so}</u></p><em>${pr===so?"Empate. Sofá na varanda, de frente para o mar!":so>pr?"Sofá levou. Fogos pela TV mesmo.":"Praia venceu! Não esquece o protetor."}</em></div>`))}
+ else if(k==="foto"){T0(2200,()=>todos(()=>({k})));T0(4300,()=>poe(`<div class="flash"></div>`));T0(4900,()=>{chuva(ANOV?["✨","🥂","🎆"]:["✨","⭐","🎄"],14);poe(`<div class="lista polar"><b>📸 Sourcing · ${ANOV?"Virada "+VIR:"Natal "+new Date().getFullYear()}</b><span>${ids.map(i=>esc(nomeP(i))).join(" · ")}</span><em>Ficou linda. Vai pro mural!</em></div>`)})}
  else if(k==="conta"){const h=new Date(),d0=new Date(h.getFullYear(),h.getMonth(),h.getDate()),nt=new Date(h.getFullYear(),11,25),an=new Date(h.getFullYear()+(h.getMonth()===11?1:0),0,1),al=d0<=nt?nt:an,n=Math.round((al-d0)/864e5),q=al===nt?"o Natal":"o Ano Novo";
   T0(1800,()=>{poe(`<div class="conta"><i>${al===nt?"🎄":"🎆"}</i><b>${n===0?"É hoje!":n}</b><span>${n===0?(al===nt?"Feliz Natal, time!":"Feliz Ano Novo, time!"):(n===1?"dia para ":"dias para ")+q}</span></div>`);chuva(al===nt?["🎄","⭐","🎁"]:["🎆","✨","🥂"],16)})}
  NOELt.push(setTimeout(()=>{ZOA={};R();el.querySelectorAll(".treno,.lista,.pr,.duende,.grinch,.flash,.conta").forEach(x=>x.remove())},13500))}
 setInterval(noel,240000);setTimeout(noel,12000);
 function fimAno(h){const a=h.slice(0,4),m=h.slice(5,7),nat=m==="12"&&h<=a+"-12-25"?a+"-12-25":"",ano=m==="12"?a+"-12-31":"";return{nat,ano,clima:m==="12"||(m==="01"&&h.slice(8)<="06")}}
-(function(){const h=dS(new Date()),el=document.getElementById("natal");if(!el||!fimAno(h).clima)return;document.body.classList.add("natal");
- const C=["#ff4d4f","#ffd166","#2fd39a","#5aa9ff","#ff8a3d"];let x='<div class="luz">';for(let i=0;i<34;i++)x+=`<i style="--c:${C[i%5]};--d:${(i%5)*.45}s"></i>`;x+="</div>";
+(function(){const h=dS(new Date()),el=document.getElementById("natal");if(!el||!fimAno(h).clima)return;document.body.classList.add("natal");if(ANOV)document.body.classList.add("ano");
+ const C=ANOV?["#ffd166","#fff3c4","#f5b942","#ffffff","#ffe08a"]:["#ff4d4f","#ffd166","#2fd39a","#5aa9ff","#ff8a3d"];let x='<div class="luz">';for(let i=0;i<34;i++)x+=`<i style="--c:${C[i%5]};--d:${(i%5)*.45}s"></i>`;x+="</div>";
  /* neve bem visível (pedido do Kitas, 17/12): 64 flocos, de pontinhos a cristais */
- for(let i=0;i<64;i++){const s=(1.1+((i*37)%10)/4.2).toFixed(2),t=9+((i*53)%13);x+=`<span class="fl" style="--x:${((i*29.7)%100).toFixed(1)}vw;--s:${s}vh;--o:${(.5+((i*17)%10)/20).toFixed(2)};--t:${t}s;--d:-${((i*7.3)%t).toFixed(1)}s;--dx:${(((i*13)%9)-4)}vw">${i%3?"❄":"•"}</span>`}
+ for(let i=0;i<64;i++){const s=(1.1+((i*37)%10)/4.2).toFixed(2),t=9+((i*53)%13);x+=`<span class="fl" style="--x:${((i*29.7)%100).toFixed(1)}vw;--s:${s}vh;--o:${(.5+((i*17)%10)/20).toFixed(2)};--t:${t}s;--d:-${((i*7.3)%t).toFixed(1)}s;--dx:${(((i*13)%9)-4)}vw">${ANOV?(i%3?"✦":i%2?"✧":"•"):(i%3?"❄":"•")}</span>`}
  el.innerHTML=x})();
 function proxima(){const P=6e5;let t=Math.max(Date.now()+6e4,((D&&D.em)||Date.now())+P),n=0;while(!naJanela(t)&&n++<1100)t+=P;
  const d=new Date(t),hoje=d.toDateString()===new Date().toDateString();
@@ -228,7 +251,7 @@ function pinta(){
  /* na TV o time da China não aparece (pedido do Kitas, 16/12): nem as pessoas, nem as tasks só delas */const time=n=>{const ids=TIMES[n].filter(i=>!CHINA.includes(i)),l=T.filter(t=>t.ids.some(i=>ids.includes(i))),vis=ids;const sa=!l.some(atrasada);return `<section class="tvb${sa?" semat":""}"><h2>${esc(n)}<em>${l.length} abertas, ${sa?"nenhuma atrasada":l.filter(atrasada).length+" atrasadas"}</em></h2><div class="tvp hd"><b></b><span>Abertas</span><span class="a">Atras.</span><span>Vencem na<br>semana</span><span>Entregas<br>novas (mês)</span><span>Entregas<br>review (mês)</span></div>${vis.slice().sort((x,y)=>ab(y)-ab(x)).map(pes).join("")}</section>`};
  const tr=temR(),RH=tr?reun():"",NL=tr&&!RMINI?2:7,pgs=Math.max(1,Math.ceil(late.length/NL)),pg=PG%pgs,lp=late.slice(pg*NL,pg*NL+NL);
  const velho=Date.now()-D.em>45*60000;
- app.innerHTML=`<div class="tv${REC?" comrec":""}"><header class="tvh"><div class="tvt"><b>Sourcing${FA.clima?'<i class="gorro">🎅</i>':""}</b><span>Chinalink · SOURCING TASK</span></div><div class="tvc"><b>${fh(Date.now())}</b><span>${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"})}</span></div><div class="tva"><span class="${velho?"velho":""}">${velho?"Dados de ":"Teamwork lido às "}${fh(D.em)}${velho?", sem atualização recente":""}</span><span class="prox">${proxima()}</span></div></header>
+ app.innerHTML=`<div class="tv${REC?" comrec":""}"><header class="tvh"><div class="tvt"><b>Sourcing${FA.clima?'<i class="gorro">'+(ANOV?"🥂":"🎅")+'</i>':""}</b><span>Chinalink · SOURCING TASK</span></div><div class="tvc"><b>${fh(Date.now())}</b><span>${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"})}</span></div><div class="tva"><span class="${velho?"velho":""}">${velho?"Dados de ":"Teamwork lido às "}${fh(D.em)}${velho?", sem atualização recente":""}</span><span class="prox">${proxima()}</span></div></header>
  <div class="tvks${FA.nat||FA.ano?" fa":""}">${k("Abertas",T.length,"","no board")}${k("Atrasadas",late.length,late.length?"bad":"ok",late.length?"prazo já passou":"tudo em dia")}${k("Vencem hoje",hj.length,hj.length?"warn":"","prazo de hoje")}${k("Vencem na semana",sem.length,"","até "+fS(dom))}${k("Entregas hoje",somEnt((D.rbOk?tot[0]+rv[0]:tot[0])+am[0],E.filter(t=>t.dia===h)),"ok",D.rbOk?`${tot[0]} ${tot[0]===1?"nova":"novas"} · ${rv[0]} review${am[0]?` · ${am[0]} ${am[0]===1?"amostra":"amostras"}`:""}`:"concluídas hoje")}${FA.nat?k("Vencem até o Natal",ateN.length,"nat","de hoje a 25/12").replace("</div>",'<i class="ico">🎄</i></div>'):""}${FA.ano?k("Vencem até o Ano Novo",ateA.length,"ano",FA.nat?"de 26/12 a 31/12":"de hoje a 31/12").replace("</div>",'<i class="ico">🎆</i></div>'):""}</div>
  ${REC?`<div class="tvr"><b>Recado da gestão</b><span>${esc(REC).replace(/&lt;3/g,'<i class="hrt">♥</i>')}</span></div>`:""}
  <div class="tvm"><div class="tvcol">${Object.keys(TIMES).map(time).join("")}</div>

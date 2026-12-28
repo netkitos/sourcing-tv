@@ -41,7 +41,7 @@ body{background:radial-gradient(1200px 520px at 0 0,var(--glow),transparent 70%)
 #natal .fl{position:absolute;top:-6vh;left:var(--x);font-size:var(--s);line-height:1;color:#fff;opacity:var(--o);text-shadow:0 0 .5vh rgba(190,220,255,.9);animation:neve var(--t) linear infinite;animation-delay:var(--d);will-change:transform}
 #natal .treno{position:absolute;top:0;left:0;white-space:nowrap;font-size:8vh;line-height:1;animation:voa 11s linear forwards;filter:drop-shadow(0 0 1.6vh rgba(255,214,102,.55))}
 #natal .treno span{position:absolute;left:1.6em;top:-1.5em;font:800 .3em/1.2 Montserrat,system-ui,sans-serif;background:#fff;color:#1d1405;padding:.45em .9em;border-radius:1em 1em 1em .2em;box-shadow:0 .2em 1em rgba(0,0,0,.45)}
-.gorro{font-style:normal;margin-left:.25em}.falta{color:#ffd166;font-weight:700}
+.gorro{font-style:normal;margin-left:.25em}.falta{color:#ffd166;font-weight:700}body.ano #natal .fl{color:#ffd166;text-shadow:0 0 .6vh rgba(255,196,60,.9)}body.ano #natal .fl:nth-child(3n){color:#fff}body.ano #natal .luz{border-top-color:#5a4a1f}
 @keyframes pisca{0%,100%{opacity:1}50%{opacity:.28}}
 @keyframes neve{50%{transform:translate3d(calc(var(--dx)*-1),53vh,0) rotate(180deg)}to{transform:translate3d(var(--dx),112vh,0) rotate(360deg)}}
 @keyframes voa{0%{transform:translate3d(105vw,22vh,0) rotate(-4deg)}50%{transform:translate3d(30vw,34vh,0) rotate(4deg)}100%{transform:translate3d(-70vw,12vh,0) rotate(-6deg)}}
@@ -61,14 +61,16 @@ const prim=n=>String(n||"").trim().split(/\s+/)[0]||"";
 let R=null,ERRO="",V0=null;
 /* Natal: de 01/12 a 06/01 */
 const NATAL=(()=>{const h=dS(new Date()),m=h.slice(5,7);return m==="12"||(m==="01"&&h.slice(8)<="06")})();
+/* Ano Novo (Kitas, 28/12): de 26/12 a 06/01 o clima vira de virada */
+const ANOV=(()=>{const h=dS(new Date()),m=h.slice(5,7),d=h.slice(8);return(m==="12"&&d>"25")||(m==="01"&&d<="06")})();
 function falta(){if(!NATAL)return"";const h=dS(new Date()),a=Number(h.slice(0,4)),d0=Date.parse(h+"T00:00:00Z"),nt=Date.parse(a+"-12-25T00:00:00Z"),an=Date.parse((h.slice(5,7)==="12"?a+1:a)+"-01-01T00:00:00Z"),al=d0<=nt?nt:an,n=Math.round((al-d0)/864e5);
- if(h.slice(5,7)==="01")return"";return ` · <i class="falta" style="font-style:normal">${n===0?(al===nt?"Feliz Natal!":"Feliz Ano Novo!"):"🎄 "+n+(n===1?" dia para ":" dias para ")+(al===nt?"o Natal":"o Ano Novo")}</i>`}
-(function(){const el=document.getElementById("natal");if(!el||!NATAL)return;document.body.classList.add("natal");
- const C=["#ff4d4f","#ffd166","#2fd39a","#5aa9ff","#ff8a3d"];let x='<div class="luz">';for(let i=0;i<34;i++)x+=`<i style="--c:${C[i%5]};--d:${(i%5)*.45}s"></i>`;x+="</div>";
- for(let i=0;i<48;i++){const s=(1.1+((i*37)%10)/4.2).toFixed(2),t=9+((i*53)%13);x+=`<span class="fl" style="--x:${((i*29.7)%100).toFixed(1)}vw;--s:${s}vh;--o:${(.45+((i*17)%10)/22).toFixed(2)};--t:${t}s;--d:-${((i*7.3)%t).toFixed(1)}s;--dx:${(((i*13)%9)-4)}vw">${i%3?"❄":"•"}</span>`}
+ if(h.slice(5,7)==="01")return"";return ` · <i class="falta" style="font-style:normal">${n===0?(al===nt?"Feliz Natal!":"Feliz Ano Novo!"):(ANOV?"🎆 ":"🎄 ")+n+(n===1?" dia para ":" dias para ")+(al===nt?"o Natal":"o Ano Novo")}</i>`}
+(function(){const el=document.getElementById("natal");if(!el||!NATAL)return;document.body.classList.add("natal");if(ANOV)document.body.classList.add("ano");
+ const C=ANOV?["#ffd166","#fff3c4","#f5b942","#ffffff","#ffe08a"]:["#ff4d4f","#ffd166","#2fd39a","#5aa9ff","#ff8a3d"];let x='<div class="luz">';for(let i=0;i<34;i++)x+=`<i style="--c:${C[i%5]};--d:${(i%5)*.45}s"></i>`;x+="</div>";
+ for(let i=0;i<48;i++){const s=(1.1+((i*37)%10)/4.2).toFixed(2),t=9+((i*53)%13);x+=`<span class="fl" style="--x:${((i*29.7)%100).toFixed(1)}vw;--s:${s}vh;--o:${(.45+((i*17)%10)/22).toFixed(2)};--t:${t}s;--d:-${((i*7.3)%t).toFixed(1)}s;--dx:${(((i*13)%9)-4)}vw">${ANOV?(i%3?"✦":i%2?"✧":"•"):(i%3?"❄":"•")}</span>`}
  el.innerHTML=x;
- const F=["Ho ho ho! Boas reuniões, CS!","Ho ho ho! Cliente bem atendido ganha presente!","Ho ho ho! Passando para desejar um ótimo dia!"];let n=0;
- const passa=()=>{el.querySelectorAll(".treno").forEach(e=>e.remove());el.insertAdjacentHTML("beforeend",`<div class="treno"><span>${F[n++%F.length]}</span>🦌🦌🦌🛷🎅</div>`);setTimeout(()=>el.querySelectorAll(".treno").forEach(e=>e.remove()),11500)};
+ const F=ANOV?["Feliz Ano Novo, CS! Boas reuniões!","Que a virada traga clientes felizes!","Um brinde ao time do CS!"]:["Ho ho ho! Boas reuniões, CS!","Ho ho ho! Cliente bem atendido ganha presente!","Ho ho ho! Passando para desejar um ótimo dia!"];let n=0;
+ const passa=()=>{el.querySelectorAll(".treno").forEach(e=>e.remove());el.insertAdjacentHTML("beforeend",`<div class="treno"><span>${F[n++%F.length]}</span>${ANOV?"✨🎆🥂🎇✨":"🦌🦌🦌🛷🎅"}</div>`);setTimeout(()=>el.querySelectorAll(".treno").forEach(e=>e.remove()),11500)};
  setTimeout(passa,15000);setInterval(passa,300000)})();
 async function le(){
  try{const r=await fetch("../reunioes.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("sem agenda");R=await r.json();ERRO=""}catch(e){if(!R)ERRO="Não consegui ler a agenda."}
@@ -77,7 +79,7 @@ async function le(){
  pinta()}
 function pinta(){
  const app=document.getElementById("app"),agora=new Date(),h=dS(agora),hmN=hm(agora);
- const cab=`<div class="hd"><div class="t"><b>Reuniões do CS${NATAL?'<i class="gorro">🎅</i>':""}</b><span>Chinalink · agenda de Sourcing e Onboarding${falta()}</span></div><div class="c"><b>${hmN}</b><span>${esc(new Intl.DateTimeFormat("pt-BR",{timeZone:FUSO,weekday:"long",day:"numeric",month:"long"}).format(agora))}</span></div><div class="a">${R&&R.em?`<strong>agenda copiada em ${esc(R.em)}</strong>`:""}<span>${esc((R&&R.fonte)||"")}</span></div></div>`;
+ const cab=`<div class="hd"><div class="t"><b>Reuniões do CS${NATAL?'<i class="gorro">'+(ANOV?"🥂":"🎅")+'</i>':""}</b><span>Chinalink · agenda de Sourcing e Onboarding${falta()}</span></div><div class="c"><b>${hmN}</b><span>${esc(new Intl.DateTimeFormat("pt-BR",{timeZone:FUSO,weekday:"long",day:"numeric",month:"long"}).format(agora))}</span></div><div class="a">${R&&R.em?`<strong>agenda copiada em ${esc(R.em)}</strong>`:""}<span>${esc((R&&R.fonte)||"")}</span></div></div>`;
  if(!R||R.dia!==h||!Array.isArray(R.itens)){app.innerHTML=`<div class="cs">${cab}<div class="w" style="grid-row:2/-1">${ERRO?esc(ERRO):"A agenda de hoje ainda não foi copiada."}</div></div>`;return}
  const min=s=>{const [a,b]=String(s||"0:0").split(":");return Number(a)*60+Number(b||0)},nowM=min(hmN);
  const its=R.itens.filter(x=>String(x.cs||"").trim()).slice().sort((a,b)=>min(a.h)-min(b.h));
