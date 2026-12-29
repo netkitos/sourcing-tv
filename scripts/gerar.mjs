@@ -333,6 +333,10 @@ async function main() {
       console.log(`DIAG ${nome} do mês (${l.length})`);
       for (let i = 0; i < l.length; i += 60) console.log(`DIAG ${nome} ${l.slice(i, i + 60).join(" ")}`);
     }
+    // Números dos cartões do mês como a página mostra (filtro do sourcing), para conferir com o board.
+    const nv = ent.filter((e) => !e.r && !e.a && e.dia >= m1d && doS(e)), cp = nv.filter((e) => e.fp !== undefined);
+    console.log(`DIAG cartões do mês: no prazo ${cp.filter((e) => !e.fp).length} de ${cp.length} novas com prazo (${nv.length - cp.length} sem prazo); reabertas ${reab.filter((e) => e.dia >= m1d && doS(e)).length}`);
+    console.log(`DIAG fora do prazo ${cp.filter((e) => e.fp).map((e) => `${deQual.get(e)}@${e.dia.slice(8)}`).sort().join(" ")}`);
   }
 
   // Aviso cedo: se a API mudou de formato, falha em vez de publicar uma TV zerada.
