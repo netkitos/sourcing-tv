@@ -271,7 +271,11 @@ async function main() {
   const cliDe = (t) => nomeTask(t.name).cli.trim().toLowerCase(), cliPL = new Set();
   for (const t of [...fe.tasks, ...ab.tasks]) { const o = ev[String(t.id)]; if (o && o.pl) { const c = cliDe(t); if (c) cliPL.add(c); } }
   let semEv = 0, unif = 0;
+  // Diagnóstico (29/12): de qual task veio cada entrega, só para o log (conferência com o board). Não vai para o dados.json.
+  const deQual = new Map(); let marcaId = null, marcaN = 0;
+  const marca = (prox) => { for (let i = marcaN; i < ent.length; i++) deQual.set(ent[i], marcaId); marcaId = prox; marcaN = ent.length; };
   for (const t of [...fe.tasks, ...ab.tasks.filter((x) => !fechadas.has(String(x.id)))]) {
+    marca(String(t.id));
     const id = String(t.id), ids = idsDe(t), fechada = fechadas.has(id), l = hist[id] || [], o = ev[id];
     // AMOSTRA (a: 1): o responsável registrou o código de rastreio da amostra.
     // Conta no momento em que a task é FECHADA (Kitas, 17/12), uma vez por task; se a task fechada também tem PL/simulação e nunca foi reaberta, vale a entrega nova e a amostra não soma de novo.
@@ -317,6 +321,17 @@ async function main() {
       const hj = diaSP(new Date()), f = (ms) => new Date(ms).toISOString().slice(5, 16);
       const temHoje = cands.some((c) => diaSP(new Date(c.ms)) === hj);
       console.log(`concluída hoje ${id} [${ids.join("+")}]: hist ${l.map((a) => a.tipo[0] + f(a.ms)).join(" ")} | respostas do responsável ${cands.map((c) => c.k + f(c.ms)).join(" ") || "nenhuma"} | todas ${(lista[id] || []).length}${temHoje ? "" : " | SEM resposta de hoje"}`);
+    }
+  }
+
+  marca(null);
+  {
+    // Só ids de task e dia, do mês corrente e de quem é do sourcing (mesmo filtro da TV), em linhas de 60.
+    const m1d = diaSP(hoje).slice(0, 8) + "01", doS = (e) => e.ids.some((i) => SOURCING.has(i));
+    for (const [nome, f] of [["novas", (e) => !e.r && !e.a], ["review", (e) => e.r]]) {
+      const l = ent.filter((e) => f(e) && e.dia >= m1d && doS(e)).map((e) => `${deQual.get(e)}@${e.dia.slice(8)}`).sort();
+      console.log(`DIAG ${nome} do mês (${l.length})`);
+      for (let i = 0; i < l.length; i += 60) console.log(`DIAG ${nome} ${l.slice(i, i + 60).join(" ")}`);
     }
   }
 
