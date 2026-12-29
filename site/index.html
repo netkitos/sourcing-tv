@@ -260,7 +260,7 @@ function pinta(){
  /* fim de ano: abertas com prazo de hoje até 25/12 e de 26/12 até 31/12; some depois de cada data */const FA=fimAno(h),ateN=FA.nat?T.filter(t=>t.prazo&&t.prazo>=h&&t.prazo<=FA.nat):[],ateA=FA.ano?T.filter(t=>t.prazo&&t.prazo>=(FA.nat&&h<=FA.nat?somaD(FA.nat,1):h)&&t.prazo<=FA.ano):[];
  const late=T.filter(atrasada).sort((a,b)=>a.prazo<b.prazo?-1:1),hj=T.filter(t=>t.prazo===h),sem=T.filter(naSem),cot=T.filter(t=>/cota/.test(t.col)),ni=T.filter(t=>t.col==="Não Iniciado"),rb=T.filter(t=>t.rb);
  const eD=l=>[l.filter(t=>t.dia===h).length,l.filter(t=>t.dia>=seg&&t.dia<=h).length,l.filter(t=>t.dia>=m1&&t.dia<=h).length],tot=eD(E.filter(t=>!t.r&&!t.a)),am=eD(E.filter(t=>t.a)),rv=eD(E.filter(t=>t.r)),amx=i=>am[i]?`<s>·</s><u class="am">${am[i]} ${am[i]===1?"amostra":"amostras"}</u>`:"",duo=i=>`<b>${(D.rbOk?tot[i]+rv[i]:tot[i])+am[i]}</b>`,det=i=>D.rbOk?`<p><u>${tot[i]} ${tot[i]===1?"nova":"novas"}</u><s>·</s><u class="rw">${rv[i]} review</u>${amx(i)}</p>`:am[i]?`<p>${amx(i).replace("<s>·</s>","")}</p>`:"",rt=eD((D.reab||[]).filter(doS)),rbx=i=>D.rbOk?`<i>${rt[i]} ${rt[i]===1?"reaberta":"reabertas"}</i>`:"";
- const RK=true,RKT="dezembro",RKV=1;
+ const RK=true,RKT="dezembro",RKV=2;
 /* Moisés de Freitas: assistência dupla Kitas e Max, informada pelo Kitas em 28/12 (no Slack consta só Lucas Miguel) */
 /* vendas do mês lidas do Slack (#sourcing-geral, mensagens "GERENCIAMENTO DE IMPORTAÇÃO"): [dia, cliente, sourcers] */
 
